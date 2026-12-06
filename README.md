@@ -29,7 +29,7 @@ A step-by-step usage guide for every role (admin, manager, analyst, SDM, sales)
 
 ## Watch the 90-second promo
 
-<video src="https://github.com/tiancu1980/huntworks/releases/download/v2.0.0/huntworks-promo.mp4" controls muted loop playsinline width="100%"></video>
+https://github.com/user-attachments/assets/d2d01d5b-b45a-401b-b3e7-da3ff7d13fc1
 
 [Download the promo (MP4)](https://github.com/tiancu1980/huntworks/releases/download/v2.0.0/huntworks-promo.mp4)
 
