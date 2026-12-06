@@ -18,7 +18,7 @@
     'huntworks_migrated2', 'huntworks_migrated3', 'huntworks_plugins',
   ];
   // the version baked into this build — compared with the GitHub latest release (topbar notice)
-  const APP_VERSION = '1.4.1';
+  const APP_VERSION = '2.0.0';
   const GH_REPO = 'tiancu1980/huntworks';
   let onDataWrite = null;      // chrome() installs the ~300 ms debounced push
   let lastPushed = null;       // last successful snapshot — conflict detection
@@ -645,16 +645,17 @@
     ['calculator.html', 'Calculator', 'calculator'],
     ['plugins.html', 'Plugins', 'package'],
     ['admin.html', 'Admin', 'key'],
+    ['guides.html', 'Guides', 'play'],
   ];
   // Admin / Manager / Analyst are GLOBAL (all customers); SDM and Sales are per-customer (huntworks_sdm_assign)
   const GLOBAL_ROLES = ['admin', 'manager', 'analyst'];
   const NAV = {
     admin: ALL_PAGES,
     // each role lands on its own dashboard
-    manager: ['manager.html', 'backlog.html', 'hunts.html', 'attack.html', 'references.html', 'calculator.html', 'plugins.html'].map(p => ALL_PAGES.find(x => x[0] === p)),
+    manager: ['manager.html', 'backlog.html', 'hunts.html', 'attack.html', 'references.html', 'calculator.html', 'plugins.html', 'guides.html'].map(p => ALL_PAGES.find(x => x[0] === p)),
     analyst: ALL_PAGES.filter(p => !['admin.html', 'references.html', 'calculator.html', 'manager.html', 'sdm.html', 'sales.html'].includes(p[0])),
-    sdm: ['sdm.html', 'attack.html', 'calculator.html', 'plugins.html'].map(p => ALL_PAGES.find(x => x[0] === p)),
-    sales: ['sales.html', 'attack.html', 'calculator.html', 'plugins.html'].map(p => ALL_PAGES.find(x => x[0] === p)),
+    sdm: ['sdm.html', 'attack.html', 'calculator.html', 'plugins.html', 'guides.html'].map(p => ALL_PAGES.find(x => x[0] === p)),
+    sales: ['sales.html', 'attack.html', 'calculator.html', 'plugins.html', 'guides.html'].map(p => ALL_PAGES.find(x => x[0] === p)),
   };
   function nav(r) { return NAV[r] || NAV.analyst; }
 
@@ -662,7 +663,7 @@
   const NAV_GROUPS = [
     { pages: ['index.html', 'hunts.html', 'backlog.html', 'new-hunt.html'] },
     { label: 'Views', icon: 'signal', pages: ['manager.html', 'sdm.html', 'sales.html'] },
-    { label: 'Tools', icon: 'package', pages: ['attack.html', 'references.html', 'calculator.html', 'plugins.html'] },
+    { label: 'Tools', icon: 'package', pages: ['attack.html', 'references.html', 'calculator.html', 'plugins.html', 'guides.html'] },
     { pages: ['admin.html'] },
   ];
 
@@ -677,6 +678,7 @@
     bar.innerHTML =
       '<div class="brand"><span class="logo" id="t-logo">M</span> <span id="t-brandname">Huntworks</span> <small id="t-tenantname">' + esc(tenantName()) + '</small></div>' +
       '<div class="spacer"></div>' +
+      '<a class="iconbtn" id="t-help" href="guides.html#' + esc(location.pathname.split('/').pop() || 'index.html') + '" title="How-to guides" style="text-decoration:none">' + icon('play', 14) + '</a>' +
       '<select class="select" id="t-tenant" title="Tenant"></select>' + tip('tenant') +
       '<select class="select" id="t-range" title="Range">' +
       '<option value="30">30d</option><option value="90">90d</option><option value="365">1y</option><option value="1095">3y</option></select>' + tip('range') +

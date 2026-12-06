@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guides · Huntworks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntworks_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
+<link rel="stylesheet" href="css/app.css?v=17">
+<script src="js/data-embed.js"></script>
+<script src="js/app.js?v=22"></script>
+<script src="js/web-bg.js?v=1"></script>
+<script src="js/guides-data.js"></script>
+<style>
+  .guide-role { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: capitalize;
+    margin: 22px 0 10px; display: flex; align-items: center; gap: 8px; }
+  .guide-role::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .guide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .guide-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .guide-card .gc-head { display: flex; align-items: center; gap: 10px; }
+  .guide-card .gc-icon { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0;
+    color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .guide-card b { font-size: 14px; }
+  .guide-card .sub { font-size: 12px; }
+  .guide-card video { width: 100%; border-radius: var(--radius-sm); background: #000; margin-top: 4px; display: none; }
+  .guide-card.playing video { display: block; }
+  .guide-card .gc-link { align-self: flex-start; font-size: 12px; color: var(--accent); cursor: pointer;
+    background: none; border: 0; padding: 0; font-family: var(--font); }
+  .guide-card .gc-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main class="wrap page">
+  <div class="pagehead">
+    <h1>Guides</h1>
+    <span class="sub">short how-to videos for your role — click a title to play</span>
+  </div>
+  <div id="groups"></div>
+</main>
+<script>
+(function () {
+  if (!App.user()) { location.replace('login.html'); return; }
+  const E = App.esc;
+  const ROLES = ['admin', 'manager', 'analyst', 'sdm', 'sales'];
+
+  function render() {
+    const wanted = new Set(App.nav(App.role()).map(p => p[0]));
+    const mine = window.GUIDES.filter(g => !wanted.size || wanted.has(g.page) || g.role === App.role());
+    document.getElementById('groups').innerHTML = ROLES
+      .filter(r => mine.some(g => g.role === r))
+      .map(r => `<div class="guide-role">${r}</div><div class="guide-grid">` +
+        mine.filter(g => g.role === r).map(g => `
+        <div class="guide-card" id="${g.id}">
+          <div class="gc-head"><div class="gc-icon">${App.icon('play', 15)}</div><b>${E(g.title)}</b></div>
+          <div class="sub">${E(g.blurb)}</div>
+          <video controls preload="none" src="videos/${g.id}.mp4"></video>
+          <button class="gc-link" data-play="${g.id}">Play video</button>
+          <div class="sub" style="opacity:.7">Related page: <a href="${g.page}">${g.page}</a></div>
+        </div>`).join('') + '</div>').join('');
+
+    document.querySelectorAll('.gc-link').forEach(btn => btn.onclick = () => {
+      const card = document.getElementById(btn.dataset.play);
+      card.classList.add('playing');
+      card.querySelector('video').play();
+      btn.style.display = 'none';
+    });
+
+    // hash may be a guide id (topbar help opened from this page) or the page filename
+    function jump() {
+      const hash = location.hash.slice(1);
+      const target = window.GUIDES.find(g => g.id === hash) || window.GUIDES.find(g => g.page === hash);
+      if (!target) return;
+      const card = document.getElementById(target.id);
+      if (card) {
+        card.classList.add('playing');
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.querySelector('video').play().catch(() => {});
+        const b = card.querySelector('.gc-link'); if (b) b.style.display = 'none';
+      }
+    }
+    addEventListener('hashchange', jump);
+    jump();
+  }
+
+  App.seed().then(() => { App.chrome(); render(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — animated login</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1220; }
+  canvas { position: fixed; inset: 0; display: block; }
+  .login-wrap { position: relative; z-index: 2; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .login-card {
+    width: 100%; max-width: 380px; background: rgba(17,26,42,.88);
+    border: 1px solid rgba(120,150,180,.22); border-radius: 14px;
+    padding: 30px 28px; box-shadow: 0 18px 50px rgba(0,0,0,.45);
+    backdrop-filter: blur(6px); animation: fadeUp .5s ease both;
+    font: 14px/1.5 system-ui, sans-serif; color: #dbe6f2;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .brand { display: flex; align-items: center; gap: 10px; justify-content: center;
+    margin-bottom: 22px; font-weight: 700; font-size: 19px; letter-spacing: .2px; }
+  .logo { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    background: linear-gradient(135deg,#0ea5e9,#2563eb); color: #fff; font-size: 20px; font-weight: 800; }
+  .sub { text-align: center; color: #8ba3bd; font-size: 12px; margin: 0 0 16px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: #8ba3bd; margin-bottom: 5px; }
+  .field input { width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 8px;
+    border: 1px solid rgba(120,150,180,.3); background: rgba(10,16,28,.7); color: #e7eef7; font-size: 14px; outline: none; }
+  .field input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.18); }
+  .btn { width: 100%; margin-top: 8px; padding: 10px; border: 0; border-radius: 8px; cursor: pointer;
+    background: linear-gradient(135deg,#0ea5e9,#2563eb); color: #fff; font-weight: 700; font-size: 14px; }
+  .hint { text-align: center; color: #7c93ac; font-size: 12px; margin-top: 16px; }
+  .sound-note { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 3;
+    font: 12px system-ui; color: #7c93ac; background: rgba(15,23,36,.8); padding: 6px 14px;
+    border-radius: 999px; border: 1px solid rgba(120,150,180,.25); }
+</style>
+</head>
+<body>
+<canvas id="web"></canvas>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="brand"><span class="logo">M</span> Huntworks</div>
+    <p class="sub">Sign in to your customer workspace</p>
+    <div class="field"><label>Username</label><input type="text" placeholder="e.g. admin"></div>
+    <div class="field"><label>Password</label><input type="password" placeholder="••••••••"></div>
+    <button class="btn">Sign in</button>
+    <p class="hint">First run: <b>admin</b> / <b>admin</b> — then change the password.</p>
+  </div>
+</div>
+<div class="sound-note" id="note">click anywhere — a faint radar hum plays once</div>
+<script>
+(() => {
+  const cv = document.getElementById('web'), cx = cv.getContext('2d');
+  let W, H, nodes = [], alerts = [], ripples = [];
+  const N = 80, LINK = 175;
+  function size() {
+    W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio;
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+    cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  }
+  size(); addEventListener('resize', size);
+  for (let i = 0; i < N; i++) nodes.push({
+    x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+    a: Math.random() * Math.PI * 2, sp: 9 + Math.random() * 13,
+    r: 1.3 + Math.random() * 1.3, w: Math.random() * Math.PI * 2
+  });
+
+  const FIELD = 150;
+  let mouse = null;
+  addEventListener('mousemove', e => { mouse = { x: e.clientX, y: e.clientY }; });
+  addEventListener('mouseleave', () => { mouse = null; });
+
+  // faint sonar ping: one short WebAudio tone on first interaction, nothing after
+  let pinged = false;
+  function ping() {
+    if (pinged) return; pinged = true;
+    document.getElementById('note').style.display = 'none';
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(880, ac.currentTime);
+      o.frequency.exponentialRampToValueAtTime(440, ac.currentTime + 0.5);
+      g.gain.setValueAtTime(0.0001, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.03, ac.currentTime + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.6);
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.65);
+    } catch (e) {}
+  }
+  addEventListener('pointerdown', ping, { once: false });
+
+  let last = performance.now(), alertTimer = 2;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const t = now / 1000;
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const n of nodes) {
+      n.a += Math.sin(t * 0.13 + n.w) * 0.012;
+      n.x += Math.cos(n.a) * n.sp * dt; n.y += Math.sin(n.a) * n.sp * dt;
+      if (n.x < -20) n.x = innerWidth + 20; if (n.x > innerWidth + 20) n.x = -20;
+      if (n.y < -20) n.y = innerHeight + 20; if (n.y > innerHeight + 20) n.y = -20;
+    }
+    for (const n of nodes) {
+      let tx = 0, ty = 0;
+      if (mouse) {
+        const rx = n.x - mouse.x, ry = n.y - mouse.y, rd = Math.hypot(rx, ry);
+        if (rd < FIELD && rd > 0.001) { const f = 1 - rd / FIELD; tx = rx / rd * f * 90; ty = ry / rd * f * 90; }
+      }
+      const k = Math.min(1, dt * 8);
+      n.dx = (n.dx || 0) + (tx - (n.dx || 0)) * k; n.dy = (n.dy || 0) + (ty - (n.dy || 0)) * k;
+    }
+    cx.lineWidth = 1;
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+      const dx = (nodes[i].x + nodes[i].dx) - (nodes[j].x + nodes[j].dx);
+      const dy = (nodes[i].y + nodes[i].dy) - (nodes[j].y + nodes[j].dy);
+      const d = Math.hypot(dx, dy);
+      if (d < LINK) {
+        cx.strokeStyle = `rgba(56,189,248,${((1 - d / LINK) * 0.3).toFixed(3)})`;
+        cx.beginPath(); cx.moveTo(nodes[i].x + nodes[i].dx, nodes[i].y + nodes[i].dy);
+        cx.lineTo(nodes[j].x + nodes[j].dx, nodes[j].y + nodes[j].dy); cx.stroke();
+      }
+    }
+    alertTimer -= dt;
+    if (alertTimer <= 0) { alertTimer = 1 + Math.random() * 1.5; ripples.push({ n: nodes[Math.floor(Math.random() * N)], p: 0 }); }
+    ripples = ripples.filter(r => (r.p += dt * 0.55) < 1);
+    for (const r of ripples) {
+      const fade = 1 - r.p, ax = r.n.x + r.n.dx, ay = r.n.y + r.n.dy;
+      cx.strokeStyle = `rgba(248,81,73,${(0.7 * fade).toFixed(3)})`; cx.lineWidth = 1.2;
+      cx.beginPath(); cx.arc(ax, ay, 4 + r.p * 46, 0, 7); cx.stroke();
+      cx.fillStyle = `rgba(248,81,73,${(0.95 * fade).toFixed(3)})`;
+      cx.beginPath(); cx.arc(ax, ay, 2.6, 0, 7); cx.fill();
+    }
+    for (const n of nodes) {
+      const alerted = ripples.some(r => r.n === n && r.p < 0.5);
+      cx.fillStyle = alerted ? 'rgba(248,81,73,0.95)' : 'rgba(56,189,248,0.8)';
+      cx.beginPath(); cx.arc(n.x + n.dx, n.y + n.dy, n.r, 0, 7); cx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
