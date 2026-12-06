@@ -994,9 +994,29 @@
     App.drawer = window.drawer = (html, closeCb) => {
       let d = document.getElementById('magma-drawer');
       if (!d) { d = document.createElement('div'); d.id = 'magma-drawer'; d.className = 'drawer'; document.body.appendChild(d); }
-      d.innerHTML = '<button class="x" id="d-x">' + icon('x', 18) + '</button>' + html;
+      const savedW = localStorage.getItem('huntworks_drawer_w');
+      if (savedW) d.style.width = savedW;
+      d.innerHTML = '<div class="rz" id="d-rz" title="Drag to resize"></div>' +
+        '<button class="x" id="d-x">' + icon('x', 18) + '</button>' + html;
       d.classList.add('open');
       d.querySelector('#d-x').onclick = () => { d.classList.remove('open'); closeCb && closeCb(); };
+      d.querySelector('#d-rz').onmousedown = e => {
+        e.preventDefault();
+        const rz = e.currentTarget, startX = e.clientX, startW = d.getBoundingClientRect().width;
+        rz.classList.add('on');
+        document.body.style.userSelect = 'none';
+        const move = ev => {
+          const w = Math.min(Math.max(startW + startX - ev.clientX, 320), Math.floor(innerWidth * 0.92));
+          d.style.width = w + 'px';
+        };
+        const up = () => {
+          removeEventListener('mousemove', move); removeEventListener('mouseup', up);
+          rz.classList.remove('on');
+          document.body.style.userSelect = '';
+          localStorage.setItem('huntworks_drawer_w', d.style.width);
+        };
+        addEventListener('mousemove', move); addEventListener('mouseup', up);
+      };
       return d;
     };
     return { onRoleOrRange: emit };

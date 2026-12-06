@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script>(function(){try{var u=JSON.parse(localStorage.getItem("huntworks_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
-<link rel="stylesheet" href="css/app.css?v=17">
+<link rel="stylesheet" href="css/app.css?v=18">
 <script src="js/data-embed.js"></script>
-<script src="js/app.js?v=23"></script>
+<script src="js/app.js?v=24"></script>
 <script src="js/web-bg.js?v=1"></script>
 </head>
 <body>
@@ -124,6 +124,7 @@
     const hint = document.querySelector('.page > p.hint'); if (hint) hint.textContent = HINT_SINGLE;
     const chips = document.getElementById('chips'); if (chips) chips.style.display = '';
     const panels = document.querySelectorAll('.card.panel'); if (panels[1]) panels[1].style.display = '';
+    const grid = document.querySelector('.grid.g2'); if (grid) grid.style.gridTemplateColumns = '';
     const sub = document.getElementById('scope-sub'); if (sub) sub.textContent = tname(t) + ' · single-customer view';
     document.getElementById('scope-note').textContent = tname(t) + ' · ' + App.role() + ' · ' + App.rangeDays() + 'd view';
     document.getElementById('pool-note').textContent = back.length + ' in pool';
@@ -165,6 +166,7 @@
     const hint = document.querySelector('.page > p.hint'); if (hint) hint.textContent = HINT_PORTFOLIO;
     const chips = document.getElementById('chips'); if (chips) chips.style.display = 'none';
     const panels = document.querySelectorAll('.card.panel'); if (panels[1]) panels[1].style.display = 'none';
+    const grid = document.querySelector('.grid.g2'); if (grid) grid.style.gridTemplateColumns = '1fr';
     document.getElementById('scope-note').textContent = 'Portfolio · ' + App.role() + ' · ' + a.length + ' customers · ' + App.rangeDays() + 'd view';
     document.getElementById('bc-count').textContent = '(' + allBack.length + ')';
     const sub = document.getElementById('scope-sub');
