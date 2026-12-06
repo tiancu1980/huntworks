@@ -10,9 +10,11 @@
 <link rel="stylesheet" href="css/app.css?v=16">
 <script src="js/data-embed.js"></script>
 <script src="js/app.js?v=21"></script>
+<script>window.WEBBG_OPTS = { n: 80, link: 175 };</script>
+<script src="js/web-bg.js"></script>
 <style>
   .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px;
-    background: radial-gradient(1200px 600px at 50% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent), var(--bg); }
+    background: radial-gradient(1200px 600px at 50% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent); }
   .login-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 30px 28px; box-shadow: var(--shadow); animation: fadeUp .4s ease both; }
   .login-card .brand { justify-content: center; margin-bottom: 24px; font-size: 19px; }
@@ -35,6 +37,25 @@
     <p class="login-hint">First run: <b>admin</b> / <b>admin</b> — then change the password (topbar → ⚿).<br>Admin sets every other account's password on creation (Admin → Users &amp; roles).</p>
   </div>
 </div>
+<script>
+// one-time faint sonar ping on first interaction (approved Design 2) — never again this page load
+(() => {
+  let pinged = false;
+  addEventListener('pointerdown', () => {
+    if (pinged) return; pinged = true;
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(880, ac.currentTime);
+      o.frequency.exponentialRampToValueAtTime(440, ac.currentTime + 0.5);
+      g.gain.setValueAtTime(0.0001, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.03, ac.currentTime + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.6);
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.65);
+    } catch (e) {}
+  });
+})();
+</script>
 <script>
 (async () => {
   const landing = () => (App.nav(App.role()) || [['index.html', '']])[0][0];
