@@ -38,6 +38,9 @@ html[data-accent="amber"]  { --accent: #f5b544; --accent-2: #f87171; --on-accent
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
+
+/* animated signal-web background (js/web-bg.js) — behind content, click-through */
+.webbg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 body {
   background: var(--bg); color: var(--text); font-family: var(--font);
   font-size: 14px; line-height: 1.5;
