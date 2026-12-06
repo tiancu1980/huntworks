@@ -9,7 +9,7 @@
 <script>(function(){try{var u=JSON.parse(localStorage.getItem("huntworks_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
 <link rel="stylesheet" href="css/app.css?v=17">
 <script src="js/data-embed.js"></script>
-<script src="js/app.js?v=22"></script>
+<script src="js/app.js?v=23"></script>
 <script src="js/web-bg.js?v=1"></script>
 </head>
 <body>
@@ -154,7 +154,11 @@
   function renderPortfolio() {
     const a = acc();
     const allBack = a.flatMap(t => App.backlog(t.id));
-    const groups = App.groupPortfolio(allBack);
+    const grouped = App.groupPortfolio(allBack);
+    const seen = new Set(grouped.map(g => g.key));
+    // general-library concepts (no customer yet) join the portfolio so they can be initiated per customer
+    const lib = App.library().filter(h => !seen.has(h.id)).map(h => ({ key: h.id, subject: h.subject, members: [] }));
+    const groups = grouped.concat(lib);
     const c = { new: 0, proposal: 0, refining: 0, finalized: 0 };
     allBack.forEach(h => { if (c[h.status] !== undefined) c[h.status]++; });
     const sb = document.querySelector('.shufflebar'); if (sb) sb.style.display = 'none';

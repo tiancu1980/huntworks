@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/app.css?v=17">
 <script src="js/data-embed.js"></script>
 <script src="js/refs-base.js"></script>
-<script src="js/app.js?v=22"></script>
+<script src="js/app.js?v=23"></script>
 <script src="js/web-bg.js?v=1"></script>
 </head>
 <body>
@@ -30,7 +30,7 @@
     </div>
     <div class="scroll">
       <table><thead><tr>
-        <th>ID</th><th>Subject</th><th>L1 → L2</th><th>MITRE</th><th>Status</th><th>Due</th><th>Date</th><th>Hrs</th><th>Runs</th><th>Last run</th><th>Res</th><th>Inc</th>
+        <th>ID</th><th>Subject</th><th>Customer</th><th>L1 → L2</th><th>MITRE</th><th>Status</th><th>Due</th><th>Date</th><th>Hrs</th><th>Runs</th><th>Last run</th><th>Res</th><th>Inc</th>
       </tr></thead><tbody id="rows"></tbody></table>
     </div>
   </div>
@@ -73,6 +73,16 @@
       <div class="stepper">
         ${['new', 'proposal', 'refining', 'finalized'].map(s => `<div class="step ${h.status === s ? 'cur' : ''}" ${editable ? `data-st="${s}" style="cursor:pointer" title="Set status → ${s}"` : ''}>${s}</div>`).join('')}
       </div>
+      ${!h.tenant && editable ? `<div style="margin-top:12px;padding:10px 12px;border:1px dashed var(--accent);border-radius:8px">
+        <div class="sub" style="margin-bottom:8px;font-weight:700">Run for a customer</div>
+        <div class="sub" style="font-size:11px;color:var(--muted);margin-bottom:8px">This hunt lives in the general library. Cloning it creates an independent copy for the chosen customer — its own runs, metrics and backlog — with this hunt as the template.</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="run-cust" class="f" style="max-width:200px">${App.accessibleTenants().map(t => `<option value="${E(t.id)}">${E(t.name)}</option>`).join('')}</select>
+          <input type="date" id="run-due" class="f" style="max-width:150px">
+          <button class="btn primary sm" id="run-go">${App.icon('play', 14)} Clone &amp; run</button>
+        </div>
+        <div class="sub" style="font-size:11px;color:var(--muted);margin-top:6px" id="run-state"></div>
+      </div>` : ''}
       ${editable ? `<div style="display:flex;gap:8px;flex-wrap:wrap">
         ${h.status === 'new' ? `<button class="btn primary sm" id="init">${App.icon('play', 14)} Initialize → proposal</button>` : ''}
         ${h.status === 'proposal' && h.approved ? `<button class="btn primary sm" id="adv">Advance → refining (run the hunt)</button>` : h.status === 'refining' ? `<button class="btn primary sm" id="adv">Advance → finalize</button>` : ''}
@@ -184,7 +194,7 @@
         <div class="field"><label>Comments${tip('com')}</label><textarea id="ed-com" class="f">${E(h.comments) || ''}</textarea></div>
         <div style="display:flex;gap:10px;margin-top:10px"><button class="btn primary" id="save-edit">${App.icon('check', 14)} Save changes</button><button class="btn ghost" id="cancel-edit">Cancel</button></div>
       </div>`, () => {});
-    const find = () => App.hunts().find(x => x.id === h.id);
+    const find = () => App.allHunts().find(x => x.id === h.id);
     d.querySelectorAll('.step[data-st]').forEach(el => el.onclick = () => { const x = find(); if (x.status === el.dataset.st) return; App.saveHunt(Object.assign({}, x, { status: el.dataset.st })); window.toast(h.id + ' → ' + el.dataset.st); location.reload(); });
     const appr = d.querySelector('#appr');
     if (appr) appr.onclick = () => { const x = find(); App.saveHunt(Object.assign({}, x, { approved: true })); window.toast(h.id + ' approved — analyst can now run it'); location.reload(); };
@@ -241,6 +251,22 @@
     if (q1) q1.onclick = () => { const x = find(); App.saveHunt(Object.assign({}, x, { scheduled: true, session: 'next' })); window.toast(h.id + ' queued'); location.reload(); };
     const q0 = d.querySelector('#q0');
     if (q0) q0.onclick = () => { const x = find(); App.saveHunt(Object.assign({}, x, { scheduled: false, session: '' })); window.toast(h.id + ' unqueued'); location.reload(); };
+    const runGo = d.querySelector('#run-go');
+    if (runGo) {
+      const clones = () => App.allHunts().filter(x => x.templateId === h.id);
+      const state = d.querySelector('#run-state');
+      const refresh = () => { const c = clones(); state.textContent = c.length ? 'Already running for: ' + c.map(m => tname(m.tenant)).join(', ') : 'Not cloned for any customer yet.'; };
+      refresh();
+      runGo.onclick = () => {
+        const cust = d.querySelector('#run-cust').value;
+        if (!cust) { window.toast('Pick a customer first'); return; }
+        const cc = App.cloneHunt(h.id, cust, d.querySelector('#run-due').value);
+        if (!cc) { window.toast('Already running for ' + tname(cust)); refresh(); return; }
+        window.toast(cc.id + ' cloned for ' + tname(cust) + ' — in that customer’s backlog');
+        d.classList.remove('open');
+        render();
+      };
+    }
     let editing = false;
     const tiles = (h.attacks || []).map(t => ({ l1: t.l1 || h.l1, tech: t.tech || '' }));
     function renderTiles() {
@@ -303,12 +329,14 @@
       renderTiles();
     };
   }
+  const tname = id => (App.tenants().find(t => t.id === id) || {}).name || id;
   function render() {
-    let list = App.hunts();
+    // global roles see the whole library: general concepts + every customer's clones; SDM/Sales their assigned customers only
+    let list = App.allHunts();
     if (['sdm', 'sales'].includes(App.role())) { const a = App.assignments(App.user()); if (a.length) list = list.filter(h => a.includes(h.tenant)); }
     const q = (document.getElementById('q').value || '').toLowerCase();
     const l1 = document.getElementById('f-l1').value, st = document.getElementById('f-st').value;
-    document.getElementById('scope-note').textContent = App.tenantName() + ' · ' + App.role();
+    document.getElementById('scope-note').textContent = (['sdm', 'sales'].includes(App.role()) ? 'assigned customers' : 'all customers') + ' · ' + App.role();
     const l1s = [...new Set(list.map(h => h.l1).filter(Boolean))];
     const sel = document.getElementById('f-l1');
     if (sel.options.length <= 1 || l1s.join() !== [...sel.options].map(o => o.value).join()) {
@@ -318,22 +346,28 @@
     const rows = list
       .filter(h => (!q || (h.id + ' ' + h.subject + ' ' + (h.hypothesis || '') + ' ' + (h.l3 || '') + ' ' + (h.logic || '')).toLowerCase().includes(q))
         && (!l1 || h.l1 === l1) && (!st || h.status === st))
-      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      // general library concepts first, then clones by date
+      .sort((a, b) => (!!a.tenant - !!b.tenant) || (b.date || '').localeCompare(a.date || ''));
     document.getElementById('cnt').textContent = rows.length + ' of ' + list.length;
     document.getElementById('rows').innerHTML = rows.map(h => {
       const overdue = h.due && h.due < today() && h.status !== 'finalized';
+      const custCell = h.tenant
+        ? E(tname(h.tenant)) + (h.templateId ? ` <span class="pill scheduled" style="font-size:9px" title="clone of ${E(h.templateId)}">clone</span>` : '')
+        : `<span class="pill new" title="general library — not attached to a customer yet">general</span>` +
+          (['admin', 'manager', 'analyst'].includes(App.role()) ? ` <a href="#${E(h.id)}" data-run="${E(h.id)}" style="font-size:10px" title="Clone this hunt for a customer and run it">${App.icon('play', 12)} run for…</a>` : '');
       return `<tr data-id="${E(h.id)}">
         <td class="mono">${E(h.id)}</td><td>${E(h.subject)}</td>
+        <td>${custCell}</td>
         <td>${E(h.l1)} → ${E(h.l2id || h.l2)}</td>
         <td class="mono" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${E((h.mitre || '').slice(0, 48))}</td>
         <td><span class="pill ${E(h.status)}">${E(h.status)}</span>${h.status === 'new' ? ` <a href="#${E(h.id)}" data-init="${E(h.id)}" style="font-size:10px" title="Initialize this hunt → proposal">${App.icon('play', 12)} initialize</a>` : ''}${h.status === 'proposal' ? (h.approved ? ' <span class="pill finalized" style="font-size:9px">approved</span>' : ' <span class="pill refining" style="font-size:9px">awaiting</span>') : ''}${App.maturity(h) !== 'new' ? ` <span class="pill ${App.maturity(h)}" style="font-size:9px">${App.maturity(h)}</span>` : ''}${h.socSent ? ' <span class="pill mature" style="font-size:9px">sent to SOC</span>' : h.socProposed ? ' <span class="pill refining" style="font-size:9px">SOC proposed</span>' : ''}${h.scheduled ? ' <span class="pill scheduled">session</span>' : ''}</td>
         <td class="mono" style="color:${overdue ? 'var(--danger)' : 'var(--muted)'}">${h.due ? E(h.due) + (overdue ? ' ' + App.icon('alert', 12) : '') : '—'}</td>
         <td class="mono">${E(h.date) || '—'}</td><td class="mono">${h.time || 0} h${h.status === 'finalized' && !h.socSent ? ` <a href="#${E(h.id)}" data-rerun="${E(h.id)}" style="font-size:10px" title="Re-run this hunt → refining">${App.icon('refresh', 12)} rerun</a>` : ''}</td><td class="mono">${h.runs || 0}</td><td class="mono" style="color:var(--muted)">${h.lastRun || '—'}</td><td>${h.results || 0}</td><td>${h.incidents || 0}</td>
       </tr>`;
-    }).join('') || '<tr><td colspan="12" style="color:var(--muted)">No hunts match.</td></tr>';
+    }).join('') || '<tr><td colspan="13" style="color:var(--muted)">No hunts match.</td></tr>';
     document.querySelectorAll('#rows tr[data-id]').forEach(tr => {
       tr.onclick = () => {
-        const h = App.hunts().find(x => x.id === tr.dataset.id);
+        const h = App.allHunts().find(x => x.id === tr.dataset.id);
         if (h) openDrawer(h);
       };
     });
@@ -342,7 +376,7 @@
       e.preventDefault(); e.stopPropagation();
       App.setStatus(a.dataset.init, 'proposal');
       history.replaceState(null, '', '#' + a.dataset.init);
-      const hh = App.hunts().find(x => x.id === a.dataset.init);
+      const hh = App.allHunts().find(x => x.id === a.dataset.init);
       if (hh) openDrawer(hh);
       window.toast(a.dataset.init + ' initialized → proposal (proposed by ' + App.user() + ')');
     });
@@ -351,12 +385,19 @@
       e.preventDefault(); e.stopPropagation();
       App.setStatus(a.dataset.rerun, 'refining');
       history.replaceState(null, '', '#' + a.dataset.rerun);
-      const h = App.hunts().find(x => x.id === a.dataset.rerun);
+      const h = App.allHunts().find(x => x.id === a.dataset.rerun);
       if (h) openDrawer(h);
       window.toast(a.dataset.rerun + ' re-run started → refining (time will be added on finalize)');
     });
+    // run-for link: library concept → open the drawer on its run-for-customer form
+    document.querySelectorAll('[data-run]').forEach(a => a.onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      history.replaceState(null, '', '#' + a.dataset.run);
+      const h = App.library().find(x => x.id === a.dataset.run);
+      if (h) openDrawer(h);
+    });
     if (location.hash) {
-      const h = App.hunts().find(x => x.id === location.hash.slice(1));
+      const h = App.allHunts().find(x => x.id === location.hash.slice(1));
       if (h) openDrawer(h);
     }
   }

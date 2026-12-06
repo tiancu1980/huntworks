@@ -310,6 +310,10 @@
     const t = tenantId || tenant();
     return all.filter(h => h.tenant === t);
   }
+  // every hunt across all customers (global-role views)
+  function allHunts() { return get(LS.hunts, []); }
+  // the general library: hunt concepts not yet attached to a customer — cloned per customer to run
+  function library() { return get(LS.hunts, []).filter(h => !h.tenant); }
   function saveHunt(h) {
     const all = get(LS.hunts, []);
     const i = all.findIndex(x => x.id === h.id);
@@ -1241,7 +1245,7 @@
     hashPw, pwValid, checkPass, setPass, initUserPasses, changePass,
     rangeDays, setRange,
     loadMagma, seed, rowToHunt,
-    hunts, saveHunt, setStatus, schedule, shuffle, backlog, nextSession, pendingApproval, isRunnable,
+    hunts, allHunts, library, saveHunt, setStatus, schedule, shuffle, backlog, nextSession, pendingApproval, isRunnable,
     nextHuntId, accessibleTenants, groupPortfolio, cloneHunt,
     kpis, kri, inRange, maturity, isMature, autoMature, APP_VERSION, nav, onchange, chrome, countUp, esc,
     spark, icon, assignments, runsPerMonth: RUNS_PER_MONTH,
