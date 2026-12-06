@@ -802,7 +802,7 @@
     // (+ immediate flush when the tab hides); Pull: poll every 60 s, apply when
     // newer. Topbar pill: green = up; grey = click to retry.
     let serverUp = null;   // null = unknown yet, true/false = last poll result
-    const syncOut = (auto) => {
+    const syncOut = (auto, done) => {
       const data = { meta: { by: user() || 'anonymous', fp: fingerprint().code, ts: new Date().toISOString() } };
       DATA_KEYS.forEach(k => { data[k] = localStorage.getItem(k); });
       const payload = JSON.stringify(data);
@@ -814,11 +814,22 @@
           lastPushed = data;
           set(LS.sync, data.meta);
           if (!auto) window.toast('Synced to Huntworks');
+          if (done) done(true);
         })
         .catch(() => {
           serverUp = false;
           if (!auto) window.toast('The Huntworks container is not reachable — changes stay in this browser and sync when it is back');
+          if (done) done(false);
         });
+    };
+    // flush the pending push NOW and run done() when the server answered —
+    // pages that save and immediately navigate call this so the write is not
+    // lost to the 300 ms debounce (the boot merge on the next page drops
+    // local-only hunts the server never saw)
+    App.flushSync = done => {
+      if (!user() || localStorage.getItem('huntworks_auto') === '0') { if (done) done(false); return; }
+      clearTimeout(pushT); pushT = null;
+      syncOut(true, done);
     };
     let pushT = null;
     const queuePush = () => {
