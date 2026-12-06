@@ -9,7 +9,8 @@ Canvas background behind every page (all 13 HTML pages):
 - red attack/alert dots: node flashes red (`rgba(248,81,73)`) + expanding ripple every 1–2.5 s
 - **hunter field**: cursor repulsion (`FIELD = 150` px, max push 90 px, ease `dt*8`); the web
   parts around the cursor and heals when it leaves
-- dark theme: cyan `56,189,248`; light theme: graphite `70,90,110`
+- color: **always the user's chosen accent** (`--accent`: cyan/violet/green/amber) in every theme
+  (user update 2026-12-06: "always in the color theme i chose not grey"; supersedes dark-cyan/light-graphite)
 - respects `prefers-reduced-motion` (static render)
 - reference mockup: `_mockup-signal-web.html` (throwaway)
 

@@ -5,7 +5,14 @@
 (() => {
   if (window.WebBG) return;
 
-  const COLORS = { dark: '56,189,248', light: '70,90,110' };
+  // the web always rides the user's chosen accent color, in every theme
+  function accentRGB() {
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    const m = /^#?([0-9a-f]{6})$/i.exec(v);
+    if (!m) return '56,189,248';
+    const n = parseInt(m[1], 16);
+    return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+  }
 
   function mount(opts) {
     opts = opts || window.WEBBG_OPTS || {};
@@ -36,9 +43,9 @@
       });
     }
 
-    const themeCol = () => document.documentElement.dataset.theme === 'light' ? COLORS.light : COLORS.dark;
+    const themeCol = accentRGB;
     new MutationObserver(() => { if (reduce) draw(0); })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-accent'] });
 
     addEventListener('mousemove', e => { mouse = { x: e.clientX, y: e.clientY }; });
     addEventListener('mouseleave', () => { mouse = null; });
