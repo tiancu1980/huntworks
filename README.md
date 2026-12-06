@@ -10,6 +10,23 @@ for the roles that own more than one.
 A step-by-step usage guide for every role (admin, manager, analyst, SDM, sales)
 — the topbar, the core loop, and how to run a hunt — is in [HOW-TO.md](HOW-TO.md).
 
+## What's new in v2.0.0
+
+- **Built-in how-to guides** — a Guides page with 12 narrated short videos
+  (one per role and per page) served from the container; the **▶** button in
+  the topbar opens the guide for the page you are on.
+- **General hunt library** — New Hunt no longer picks a customer: every new
+  hunt lands in a general library and is cloned per customer (*Run for a
+  customer*) when you actually run it. Each clone is independent — its own
+  runs, metrics and backlog.
+- **New look & motion** — animated signal-web background on every app page,
+  an animated login screen with a one-time sonar ping, accent-colored
+  highlights throughout.
+- **UX polish** — the backlog portfolio is centered on wide screens, the hunt
+  drawer is resizable (drag its left edge — the width is remembered), and
+  saving a hunt flushes the sync before the page navigates, so no hunt is
+  ever lost to the redirect.
+
 ## Watch the 90-second promo
 
 <video src="https://github.com/tiancu1980/huntworks/releases/download/v1.4.0/huntworks-promo.mp4" controls muted loop playsinline width="100%"></video>
@@ -28,11 +45,12 @@ access. The portfolio layer adds three things on top of that:
   hunt-concept across every accessible customer ("3 of 5 customers") and shows
   which customers already have a run and which are not initiated yet. Pick one
   customer to drop to its own backlog, as before.
-- **Initiate the same hunt for any customer.** From the portfolio (or New Hunt)
-  you start the same hunt for any customer you can access. Each customer gets
-  its own independent run — its own status, runs and metrics — while the "what
-  to hunt" (subject, hypothesis, ATT&CK mapping, technique, logic) is copied
-  from the origin.
+- **General library, cloned per customer.** New hunts live in a general
+  library — no customer attached. *Run for a customer* clones the concept into
+  an independent run for any customer you can access: its own status, runs and
+  metrics, while the "what to hunt" (subject, hypothesis, ATT&CK mapping,
+  technique, logic) is copied from the origin. Library concepts nobody has run
+  yet appear in the portfolio as *not initiated* groups.
 - **Per-customer KPI / KCI / KRI, plus a Risk (KRI) tier.** Metrics are computed
   per customer (a customer's KPIs are exactly that customer's clones). The
   dashboards also carry a distinct **Risk (KRI)** card — Incidents,

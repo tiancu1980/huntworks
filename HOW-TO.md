@@ -27,6 +27,7 @@ role** if opened by URL).
 | **Tenant select** | switch tenant. Admin / manager / analyst / sales see all tenants; **SDM and Sales see only their assigned customers** and auto-switch to the first one |
 | **Role pill** | your role (read-only) |
 | **● sync** | in sync with the container: **green** = up to date · **orange** = a change hasn't landed yet · **grey** = the container is unreachable (click it to retry — your edits stay in this browser until it is back) |
+| **▶ (top right)** | how-to guides — opens the narrated video for the page you are on (Guides page, every role) |
 | **⚿ Change password** | change your own password |
 | **30 / 90 / 365 / 1095 d** | range picker — drives every window on the dashboards (30 d = last month … 1095 d = 3 years) |
 | **username / logout** | who you are + sign out |
@@ -44,6 +45,9 @@ for that customer — are excluded from it.
 it groups each hunt-concept across every customer you can access ("3 of 5
 customers"), showing which customers already have a run and which are not
 initiated yet. Pick one customer to drop to its own backlog, as before.
+Concepts nobody has run yet live in the **general library** (New Hunt lands
+them there) and show up as *not initiated* groups — **Run for a customer**
+clones one into that customer's backlog as an independent run.
 
 **Tips** — every tile, field and header carries a small **ⓘ** with an
 explaining bubble (hover or focus).
@@ -72,10 +76,10 @@ mostly live in **Admin** (and the dashboards):
 You can also open any analyst/manager/sdm/sales page yourself (e.g. to
 inspect a dashboard or approve a hunt).
 
-## Manager — 7 pages
+## Manager — 8 pages
 
 Manager View · Backlog · Hunts · ATT&CK · References · Calculator ·
-Plugins. The manager is the team's **traffic controller**:
+Plugins · Guides. The manager is the team's **traffic controller**:
 
 1. **Manager View** — the KPI dashboard: hunt efficiency, SLA compliance,
    planned vs spent hours, all windowed by the topbar range. A **Risk (KRI)**
@@ -109,10 +113,10 @@ Plugins. The manager is the team's **traffic controller**:
 **Not for you:** the Admin pages, and the SDM/Sales views (not in your
 navigation).
 
-## Analyst — 6 pages
+## Analyst — 7 pages
 
-Backlog · Dashboard · Hunts · ATT&CK · New Hunt · Plugins. The analyst is
-the **hands on the keyboard** — this is where hunts get run:
+Backlog · Dashboard · Hunts · ATT&CK · New Hunt · Plugins · Guides. The
+analyst is the **hands on the keyboard** — this is where hunts get run:
 
 1. **Backlog** — the cross-customer portfolio; click **Shuffle** and pick the
    offered hunt (never-run first, then oldest last run). Use the scope
@@ -125,10 +129,12 @@ the **hands on the keyboard** — this is where hunts get run:
 3. **Finalize** — on a refining hunt the finalize form aggregates over the
    hunt's life: date (blank = today), time adds to the total, the counts
    accumulate, dwell is averaged over the run windows.
-4. **New Hunt** — propose new hunts with the form (a customer picker — any
-   customer you can access — plus kill-chain stage, attack type, technique,
-   …). A new hunt starts **new** (it carries no accumulated data) and you may
-   move it *new → proposal* freely — a **manager** then approves it.
+4. **New Hunt** — propose new hunts with the form (kill-chain stage, attack
+   type, technique, …). There is no customer picker: the hunt lands in the
+   **general library** and starts **new** (it carries no accumulated data).
+   You may move it *new → proposal* freely — a **manager** then approves it.
+   To run it, clone it per customer with **Run for a customer** (hunt drawer
+   or portfolio); the clone carries the concept, gets its own backlog slot.
 5. **Dashboard** — your personal view of the work (windowed by the range
    picker), with a **Risk (KRI)** card.
 6. **Plugins** — the same experimental connectors preview as the manager's
@@ -138,10 +144,10 @@ the **hands on the keyboard** — this is where hunts get run:
 References — they're not in your navigation (Calculator answers 403 if
 opened by URL).
 
-## SDM — 4 pages
+## SDM — 5 pages
 
-SDM View · ATT&CK · Calculator · Plugins. The SDM owns **one customer's
-security posture**:
+SDM View · ATT&CK · Calculator · Plugins · Guides. The SDM owns **one
+customer's security posture**:
 
 1. **SDM View** — pick the customer in the topbar (you only see your
    **assigned customers**; the app auto-switches to your first one). The
@@ -165,10 +171,10 @@ security posture**:
 The manager sets your customer assignments in Admin → Users. You cannot open
 the Sales view (403), and analyst/manager pages aren't in your navigation.
 
-## Sales — 4 pages
+## Sales — 5 pages
 
-Sales View · ATT&CK · Calculator · Plugins. Sales turns the hunt operation
-into a **story the customer can buy**:
+Sales View · ATT&CK · Calculator · Plugins · Guides. Sales turns the hunt
+operation into a **story the customer can buy**:
 
 1. **Sales View** — a **12-month illustrative forecast** (Monte Carlo —
    indicative, not a promise) with 8 tiles: where the hunt program stands and
@@ -194,7 +200,12 @@ analyst/manager pages aren't in your navigation.
 - **Sync** — every change is written to the container's database and pulled
   by the other clients automatically (a 60-second poll); the **● sync** pill
   shows the state. Grey = the container is unreachable — click it to retry;
-  your edits stay in this browser until it is back.
+  your edits stay in this browser until it is back. Saving flushes the push
+  immediately, so a page that saves and navigates never loses the write.
+- **How-to guides** — the Guides page (▶ in the topbar) holds a narrated video
+  per role and per page, filtered to your role.
+- **Resizable drawer** — drag the hunt drawer's left edge to resize it; the
+  width is remembered per browser.
 - **Tips** — ⓘ bubbles on every tile, field and header.
 
 ## Reports & exports (PDF · XLSX · JPEG)
