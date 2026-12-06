@@ -29,9 +29,9 @@ A step-by-step usage guide for every role (admin, manager, analyst, SDM, sales)
 
 ## Watch the 90-second promo
 
-<video src="https://github.com/tiancu1980/huntworks/releases/download/v1.4.0/huntworks-promo.mp4" controls muted loop playsinline width="100%"></video>
+<video src="https://github.com/tiancu1980/huntworks/releases/download/v2.0.0/huntworks-promo.mp4" controls muted loop playsinline width="100%"></video>
 
-[Download the promo (MP4)](https://github.com/tiancu1980/huntworks/releases/download/v1.4.0/huntworks-promo.mp4)
+[Download the promo (MP4)](https://github.com/tiancu1980/huntworks/releases/download/v2.0.0/huntworks-promo.mp4)
 
 ## The multi-tenant portfolio
 
