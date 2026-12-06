@@ -24,11 +24,20 @@
     color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .guide-card b { font-size: 14px; }
   .guide-card .sub { font-size: 12px; }
-  .guide-card video { width: 100%; border-radius: var(--radius-sm); background: #000; margin-top: 4px; display: none; }
-  .guide-card.playing video { display: block; }
   .guide-card .gc-link { align-self: flex-start; font-size: 12px; color: var(--accent); cursor: pointer;
     background: none; border: 0; padding: 0; font-family: var(--font); }
   .guide-card .gc-link:hover { text-decoration: underline; }
+  /* full-screen player overlay */
+  #player { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.88);
+    display: none; place-items: center; padding: 24px; }
+  #player.open { display: grid; }
+  #player .pw { width: 100%; max-width: 1400px; }
+  #player video { width: 100%; max-height: calc(100vh - 120px); background: #000; border-radius: var(--radius); display: block; }
+  #player .ph { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: #eee; }
+  #player .ph b { font-size: 15px; }
+  #player .pc { background: none; border: 1px solid rgba(255,255,255,.3); color: #eee; border-radius: 8px;
+    padding: 4px 12px; font-size: 13px; cursor: pointer; font-family: var(--font); }
+  #player .pc:hover { background: rgba(255,255,255,.12); }
 </style>
 </head>
 <body>
@@ -39,11 +48,39 @@
   </div>
   <div id="groups"></div>
 </main>
+<div id="player">
+  <div class="pw">
+    <div class="ph"><b id="player-title"></b><button class="pc" id="player-close">Close (Esc)</button></div>
+    <video id="player-video" controls playsinline></video>
+  </div>
+</div>
 <script>
 (function () {
   if (!App.user()) { location.replace('login.html'); return; }
   const E = App.esc;
   const ROLES = ['admin', 'manager', 'analyst', 'sdm', 'sales'];
+
+  const player = document.getElementById('player');
+  const pvideo = document.getElementById('player-video');
+  const ptitle = document.getElementById('player-title');
+
+  function play(id) {
+    const g = window.GUIDES.find(x => x.id === id);
+    if (!g) return;
+    ptitle.textContent = g.title;
+    pvideo.src = 'videos/' + id + '.mp4';
+    player.classList.add('open');
+    pvideo.play().catch(() => {});
+  }
+  function closePlayer() {
+    pvideo.pause();
+    pvideo.removeAttribute('src');
+    pvideo.load();
+    player.classList.remove('open');
+  }
+  document.getElementById('player-close').onclick = closePlayer;
+  player.addEventListener('click', e => { if (e.target === player) closePlayer(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && player.classList.contains('open')) closePlayer(); });
 
   function render() {
     const wanted = new Set(App.nav(App.role()).map(p => p[0]));
@@ -55,30 +92,17 @@
         <div class="guide-card" id="${g.id}">
           <div class="gc-head"><div class="gc-icon">${App.icon('play', 15)}</div><b>${E(g.title)}</b></div>
           <div class="sub">${E(g.blurb)}</div>
-          <video controls preload="none" src="videos/${g.id}.mp4"></video>
-          <button class="gc-link" data-play="${g.id}">Play video</button>
+          <button class="gc-link" data-play="${g.id}">▶ Play video</button>
           <div class="sub" style="opacity:.7">Related page: <a href="${g.page}">${g.page}</a></div>
         </div>`).join('') + '</div>').join('');
 
-    document.querySelectorAll('.gc-link').forEach(btn => btn.onclick = () => {
-      const card = document.getElementById(btn.dataset.play);
-      card.classList.add('playing');
-      card.querySelector('video').play();
-      btn.style.display = 'none';
-    });
+    document.querySelectorAll('.gc-link').forEach(btn => btn.onclick = () => play(btn.dataset.play));
 
     // hash may be a guide id (topbar help opened from this page) or the page filename
     function jump() {
       const hash = location.hash.slice(1);
       const target = window.GUIDES.find(g => g.id === hash) || window.GUIDES.find(g => g.page === hash);
-      if (!target) return;
-      const card = document.getElementById(target.id);
-      if (card) {
-        card.classList.add('playing');
-        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        card.querySelector('video').play().catch(() => {});
-        const b = card.querySelector('.gc-link'); if (b) b.style.display = 'none';
-      }
+      if (target) play(target.id);
     }
     addEventListener('hashchange', jump);
     jump();
