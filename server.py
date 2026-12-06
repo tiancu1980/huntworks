@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""HuntFlow server — stdlib only (http.server + sqlite3).
+"""Huntworks server — stdlib only (http.server + sqlite3).
 
 Core + registered data modules (the modules/ package). The core owns the
 transport, auth (login/chkpass/logout), the session store, branding and the
-static file server; each data module owns one huntflow_* key end to end
+static file server; each data module owns one huntworks_* key end to end
 (table DDL + merge + snapshot). Wire protocol = the app's original snapshot
 shape, unchanged:
-    { "meta": {...}, "<huntflow key>": "<raw JSON string>" }
+    { "meta": {...}, "<huntworks key>": "<raw JSON string>" }
 
 Routes:
     POST /api/login      {name, passHash}   -> session cookie (hf_session)
@@ -21,8 +21,8 @@ Routes:
 Passwords: the client sends sha256(pw); at rest the DB stores
 pbkdf2$iter$salt$digest (per-user salt, hfpass.py) — never a bare hash.
 
-In Docker: --bind 0.0.0.0 --port 8080, HF_DB=/data/huntflow.db (one container, plain HTTP).
-Local test:  python server.py   (0.0.0.0:8080, ./huntflow.db)
+In Docker: --bind 0.0.0.0 --port 8080, HF_DB=/data/huntworks.db (one container, plain HTTP).
+Local test:  python server.py   (0.0.0.0:8080, ./huntworks.db)
 """
 import argparse
 import hashlib
@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
 # rebuild never touches existing data. Bump SCHEMA_VERSION and add a guarded step
 # in migrate() ONLY when a feature reshapes a table the DDL can't touch (add or
 # rename a column, change a type). A new field in the hunts.data JSON or a new
-# huntflow_* meta key needs NO version bump — those are free-form.
+# huntworks_* meta key needs NO version bump — those are free-form.
 SCHEMA_VERSION = 2
 
 
@@ -149,7 +149,7 @@ def brand_html():
     """Topbar brand for the error page: custom logo + org name if the admin set
     them (POST /api/brand), else the default. The logo data-URI is regex-
     validated on storage, so it is safe to embed unescaped."""
-    org = html.escape(meta_get('brand_org') or 'HuntFlow')
+    org = html.escape(meta_get('brand_org') or 'Huntworks')
     logo = meta_get('brand_logo') or ''
     if logo:
         return ('<span class="logo" style="background:transparent">'
@@ -162,7 +162,7 @@ def brand_html():
 def merge_snapshot(data):
     """Each key is normalized to a parsed value, then handed to its module
     (modules/<name>.py merge). Free-form migration flags go straight to meta.
-    Identity keys (huntflow_users / huntflow_tenants) are stripped from
+    Identity keys (huntworks_users / huntworks_tenants) are stripped from
     non-admin pushes by the caller, so a module never sees an unauthorized one."""
     for k in DATA_KEYS:
         v = data.get(k)
@@ -224,7 +224,7 @@ ERROR_PAGE = '''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
-<title>{code} · HuntFlow</title>
+<title>{code} · Huntworks</title>
 <style>
 :root {{ --bg:#0a0e14; --surface:#111722; --border:#243040; --text:#e6ebf2; --muted:#8b95a5;
   --accent:#38bdf8; --violet:#a78bfa; --danger:#f87171; --radius:12px;
@@ -265,7 +265,7 @@ body {{ margin:0; min-height:100vh; background:var(--bg); color:var(--text); fon
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = 'HuntFlow/1.0'
+    server_version = 'Huntworks/1.0'
     timeout = 30                        # per-socket read timeout: a stalled body cannot pin a worker
     body_deadline = 60                  # whole-body deadline: a drip (1 byte / ~29 s) cannot outlive it
 
@@ -460,7 +460,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not role or role['role'] != 'admin':
                         # role gate: identity keys merge only for admin — a
                         # non-admin push cannot change roles, tenants or passwords
-                        for k in ('huntflow_users', 'huntflow_tenants'):
+                        for k in ('huntworks_users', 'huntworks_tenants'):
                             if k in data:
                                 del data[k]
                     merge_snapshot(data)
@@ -536,15 +536,15 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     global DB_PATH
-    ap = argparse.ArgumentParser(description='HuntFlow app + API server (stdlib only)')
+    ap = argparse.ArgumentParser(description='Huntworks app + API server (stdlib only)')
     ap.add_argument('--bind', default='0.0.0.0')
     ap.add_argument('--port', type=int, default=8080)
-    ap.add_argument('--db', default=os.environ.get('HF_DB') or os.path.join(APP_DIR, 'huntflow.db'))
+    ap.add_argument('--db', default=os.environ.get('HF_DB') or os.path.join(APP_DIR, 'huntworks.db'))
     a = ap.parse_args()
     DB_PATH = a.db
     init_db()
     srv = ThreadingHTTPServer((a.bind, a.port), Handler)
-    print('HuntFlow on http://%s:%d  (db: %s)' % (a.bind, a.port, DB_PATH))
+    print('Huntworks on http://%s:%d  (db: %s)' % (a.bind, a.port, DB_PATH))
     srv.serve_forever()
 
 

@@ -35,4 +35,4 @@ def snap(conn):
     return True, json.dumps(m)
 
 
-MODULE = {'key': 'huntflow_refs', 'ddl': DDL, 'merge': merge, 'snap': snap}
+MODULE = {'key': 'huntworks_refs', 'ddl': DDL, 'merge': merge, 'snap': snap}

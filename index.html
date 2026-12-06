@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard · HuntFlow</title>
+<title>Dashboard · Huntworks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntflow_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
+<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntworks_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
 <link rel="stylesheet" href="css/app.css?v=14">
 <script src="js/data-embed.js"></script>
 <script src="js/app.js?v=19"></script>
@@ -84,7 +84,7 @@
     const days = App.rangeDays();
     // scope: one customer (its real data) or all customers (aggregated)
     const allT = App.tenants();
-    const sc = localStorage.getItem('huntflow_scope');
+    const sc = localStorage.getItem('huntworks_scope');
     const scope = sc && allT.some(x => x.id === sc) ? sc : 'all';
     const tenants = scope === 'all' ? allT : allT.filter(x => x.id === scope);
     const scopeSel = document.getElementById('scope');
@@ -230,7 +230,7 @@
   }
   App.seed().then(() => {
     App.chrome(); render(); App.onchange(render);
-    document.getElementById('scope').onchange = e => { localStorage.setItem('huntflow_scope', e.target.value); render(); };
+    document.getElementById('scope').onchange = e => { localStorage.setItem('huntworks_scope', e.target.value); render(); };
   });
 })();
 </script>

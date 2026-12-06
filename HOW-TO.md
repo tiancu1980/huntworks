@@ -23,7 +23,7 @@ role** if opened by URL).
 
 | Element | What it does |
 |---------|--------------|
-| **HuntFlow + tenant name** | brand + the tenant your views are currently scoped to |
+| **Huntworks + tenant name** | brand + the tenant your views are currently scoped to |
 | **Tenant select** | switch tenant. Admin / manager / analyst / sales see all tenants; **SDM and Sales see only their assigned customers** and auto-switch to the first one |
 | **Role pill** | your role (read-only) |
 | **● sync** | in sync with the container: **green** = up to date · **orange** = a change hasn't landed yet · **grey** = the container is unreachable (click it to retry — your edits stay in this browser until it is back) |

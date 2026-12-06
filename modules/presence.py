@@ -23,4 +23,4 @@ def snap(conn):
     return True, json.dumps({r['user']: r['last_seen'] for r in rows})
 
 
-MODULE = {'key': 'huntflow_presence', 'ddl': DDL, 'merge': merge, 'snap': snap}
+MODULE = {'key': 'huntworks_presence', 'ddl': DDL, 'merge': merge, 'snap': snap}

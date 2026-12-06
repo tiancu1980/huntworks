@@ -4,22 +4,22 @@
   'use strict';
 
   const LS = {
-    tenants: 'huntflow_tenants', tenant: 'huntflow_tenant', role: 'huntflow_role',
-    range: 'huntflow_range', hunts: 'huntflow_hunts', seed: 'huntflow_seed',
-    users: 'huntflow_users', sdm: 'huntflow_sdm_assign',
-    fp: 'huntflow_fp', sync: 'huntflow_sync', presence: 'huntflow_presence',
+    tenants: 'huntworks_tenants', tenant: 'huntworks_tenant', role: 'huntworks_role',
+    range: 'huntworks_range', hunts: 'huntworks_hunts', seed: 'huntworks_seed',
+    users: 'huntworks_users', sdm: 'huntworks_sdm_assign',
+    fp: 'huntworks_fp', sync: 'huntworks_sync', presence: 'huntworks_presence',
   };
-  // The 10 data keys synced to the HuntFlow container (SQLite is the single
-  // source of truth; localStorage is its cache). Everything else huntflow_*
+  // The 10 data keys synced to the Huntworks container (SQLite is the single
+  // source of truth; localStorage is its cache). Everything else huntworks_*
   // (user/tenant/role/range/fp/sync/auto/scope) is per-browser session state.
   const DATA_KEYS = [
-    'huntflow_tenants', 'huntflow_hunts', 'huntflow_seed', 'huntflow_users',
-    'huntflow_sdm_assign', 'huntflow_presence', 'huntflow_sla', 'huntflow_refs',
-    'huntflow_migrated2', 'huntflow_migrated3', 'huntflow_plugins',
+    'huntworks_tenants', 'huntworks_hunts', 'huntworks_seed', 'huntworks_users',
+    'huntworks_sdm_assign', 'huntworks_presence', 'huntworks_sla', 'huntworks_refs',
+    'huntworks_migrated2', 'huntworks_migrated3', 'huntworks_plugins',
   ];
   // the version baked into this build — compared with the GitHub latest release (topbar notice)
-  const APP_VERSION = '1.3.0';
-  const GH_REPO = 'tiancu1980/Threat-Hunting-MaGMa-doker';
+  const APP_VERSION = '1.4.0';
+  const GH_REPO = 'tiancu1980/huntworks';
   let onDataWrite = null;      // chrome() installs the ~300 ms debounced push
   let lastPushed = null;       // last successful snapshot — conflict detection
 
@@ -54,7 +54,7 @@
   // plus ad-hoc hunts (own recurrence + concurrency)
   const SLA_DEFAULT = { level: 'T2', recurrence: 'weekly', concurrent: 3, hours: 20, adhoc: { recurrence: 'monthly', concurrent: 2, hours: 8 } };
   function sla(tenantId) {
-    const all = get('huntflow_sla', {}) || {};
+    const all = get('huntworks_sla', {}) || {};
     const stored = all[tenantId || tenant()] || {};
     // deep-merge so ad-hoc sub-fields added later still get their defaults
     return Object.assign({}, SLA_DEFAULT, stored,
@@ -74,22 +74,22 @@
     return { scheduled, adhoc, total: Math.round((scheduled + adhoc) * 10) / 10, mult };
   }
   function setSla(tenantId, patch) {
-    const all = get('huntflow_sla', {}) || {};
+    const all = get('huntworks_sla', {}) || {};
     const cur = all[tenantId] || {};
     all[tenantId] = Object.assign({}, SLA_DEFAULT, cur, patch,
       patch.adhoc ? { adhoc: Object.assign({}, SLA_DEFAULT.adhoc, (cur.adhoc || {}), patch.adhoc) } : {});
-    set('huntflow_sla', all);
+    set('huntworks_sla', all);
     emit();
   }
 
   // Login: the active user (name); role is derived from the user record
-  function user() { return localStorage.getItem('huntflow_user') || ''; }
+  function user() { return localStorage.getItem('huntworks_user') || ''; }
   function setUser(name) {
     const u = users().find(x => x.name === name);
-    if (u) localStorage.setItem('huntflow_user', name);
+    if (u) localStorage.setItem('huntworks_user', name);
     emit();
   }
-  function logout() { localStorage.removeItem('huntflow_user'); location.href = 'login.html'; }
+  function logout() { localStorage.removeItem('huntworks_user'); location.href = 'login.html'; }
   function userRole() {
     const u = users().find(x => x.name === user());
     return u ? u.role : 'analyst';
@@ -105,7 +105,7 @@
       let sig;
       try {
         const c = document.createElement('canvas'); c.width = 240; c.height = 60;
-        const x = c.getContext('2d'); x.textBaseline = 'top'; x.font = '15px Arial'; x.fillText('huntflow-fp', 2, 2);
+        const x = c.getContext('2d'); x.textBaseline = 'top'; x.font = '15px Arial'; x.fillText('huntworks-fp', 2, 2);
         x.fillStyle = 'rgba(102,153,204,0.5)'; x.fillRect(10, 10, 60, 30);
         sig = [c.toDataURL().length, screen.width + 'x' + screen.height, navigator.language,
           (Intl.DateTimeFormat().resolvedOptions().timeZone || '').replace(/[^A-Za-z0-9]/g, ''), Math.round(devicePixelRatio * 100)].join('|');
@@ -126,21 +126,21 @@
   // Three reference tables from the Magma workbook (see docs/extracted-2026-11-13-references.md)
   function refBase(kind) { return (window.REF_BASE && REF_BASE[kind]) || []; }
   function refs(kind) {
-    const extra = (get('huntflow_refs', {}) || {})[kind] || [];
+    const extra = (get('huntworks_refs', {}) || {})[kind] || [];
     return refBase(kind).concat(extra);
   }
   function addRef(kind, name, desc) {
-    const all = get('huntflow_refs', {}) || {};
+    const all = get('huntworks_refs', {}) || {};
     all[kind] = all[kind] || [];
     all[kind].push({ name, desc });
-    set('huntflow_refs', all);
+    set('huntworks_refs', all);
     emit();
   }
   function delRef(kind, i) {
-    const all = get('huntflow_refs', {}) || {};
+    const all = get('huntworks_refs', {}) || {};
     all[kind] = all[kind] || [];
     all[kind].splice(i, 1);
-    set('huntflow_refs', all);
+    set('huntworks_refs', all);
     emit();
   }
 
@@ -221,9 +221,9 @@
       });
     }
     // one-time: give the (seeded) hunts their run history (finalized = 1 run, last run = completion date)
-    if (!localStorage.getItem('huntflow_migrated3')) {
+    if (!localStorage.getItem('huntworks_migrated3')) {
       all.forEach(h => { h.runs = h.runs || 0; if (h.status === 'finalized' && !h.runs && h.date) { h.runs = 1; h.lastRun = h.date; } });
-      localStorage.setItem('huntflow_migrated3', '1');
+      localStorage.setItem('huntworks_migrated3', '1');
     }
     set(LS.hunts, all);
     localStorage.setItem(LS.seed, '1');
@@ -299,7 +299,7 @@
     if (!lastPushed) return null;
     try {
       const m = new Map();
-      (JSON.parse(lastPushed.huntflow_hunts || '[]') || []).forEach(x => { if (x && x.id) m.set(x.id, x); });
+      (JSON.parse(lastPushed.huntworks_hunts || '[]') || []).forEach(x => { if (x && x.id) m.set(x.id, x); });
       return m;
     } catch { return null; }
   }
@@ -578,7 +578,7 @@
   }
   // one-time migration: old model (mature = 3rd phase) -> finalized phase + mature flag
   (function migrate() {
-    if (localStorage.getItem('huntflow_migrated2')) return;
+    if (localStorage.getItem('huntworks_migrated2')) return;
     const all = get(LS.hunts, []);
     all.forEach(h => {
       if (h.status === 'mature') { h.status = 'finalized'; h.mature = true; }
@@ -587,7 +587,7 @@
       if (h.results === undefined) h.results = 0;
     });
     set(LS.hunts, all);
-    localStorage.setItem('huntflow_migrated2', '1');
+    localStorage.setItem('huntworks_migrated2', '1');
   })();
 
   // ---------- change-password drawer (topbar) ----------
@@ -625,7 +625,7 @@
   const subs = [];
   function emit() { subs.forEach(f => f()); }
   function onchange(cb) { subs.push(cb); }
-  // customers assigned to a per-customer user (SDM / Sales) — huntflow_sdm_assign map
+  // customers assigned to a per-customer user (SDM / Sales) — huntworks_sdm_assign map
   function assignments(name) { return ((get(LS.sdm, {}) || {})[name]) || []; }
   function setRole(r) { localStorage.setItem(LS.role, r); emit(); }
   function setTenant(id) { localStorage.setItem(LS.tenant, id); emit(); }
@@ -646,7 +646,7 @@
     ['plugins.html', 'Plugins', 'package'],
     ['admin.html', 'Admin', 'key'],
   ];
-  // Admin / Manager / Analyst are GLOBAL (all customers); SDM and Sales are per-customer (huntflow_sdm_assign)
+  // Admin / Manager / Analyst are GLOBAL (all customers); SDM and Sales are per-customer (huntworks_sdm_assign)
   const GLOBAL_ROLES = ['admin', 'manager', 'analyst'];
   const NAV = {
     admin: ALL_PAGES,
@@ -675,7 +675,7 @@
     const bar = document.createElement('header');
     bar.className = 'topbar';
     bar.innerHTML =
-      '<div class="brand"><span class="logo" id="t-logo">M</span> <span id="t-brandname">HuntFlow</span> <small id="t-tenantname">' + esc(tenantName()) + '</small></div>' +
+      '<div class="brand"><span class="logo" id="t-logo">M</span> <span id="t-brandname">Huntworks</span> <small id="t-tenantname">' + esc(tenantName()) + '</small></div>' +
       '<div class="spacer"></div>' +
       '<select class="select" id="t-tenant" title="Tenant"></select>' + tip('tenant') +
       '<select class="select" id="t-range" title="Range">' +
@@ -692,10 +692,10 @@
     document.body.prepend(bar);
     loadBrand();
     armTips();
-    // ---- theme + accent controls (persisted per browser: huntflow_ui) ----
+    // ---- theme + accent controls (persisted per browser: huntworks_ui) ----
     (function uiTheme() {
       let cfg = {};
-      try { cfg = JSON.parse(localStorage.getItem('huntflow_ui') || '{}') || {}; } catch { /* corrupt — fall through to defaults */ }
+      try { cfg = JSON.parse(localStorage.getItem('huntworks_ui') || '{}') || {}; } catch { /* corrupt — fall through to defaults */ }
       const ACCENTS = [['cyan', '#38bdf8'], ['violet', '#a78bfa'], ['green', '#34d399'], ['amber', '#f5b544']];
       const cur = () => ({ theme: cfg.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'), accent: cfg.accent || 'cyan' });
       const ctl = document.createElement('span');
@@ -716,7 +716,7 @@
         if (dot) cfg.accent = dot.dataset.accent;
         else if (e.target.closest('#t-theme')) cfg.theme = cur().theme === 'dark' ? 'light' : 'dark';
         else return;
-        localStorage.setItem('huntflow_ui', JSON.stringify(cfg));
+        localStorage.setItem('huntworks_ui', JSON.stringify(cfg));
         apply();
       });
       ctl.addEventListener('keydown', e => {
@@ -735,7 +735,7 @@
         const el = document.createElement('a');
         el.className = 'pill experimental';
         el.style.cssText = 'text-decoration:none';
-        el.title = 'A newer HuntFlow version is published on GitHub — rebuild the container to upgrade';
+        el.title = 'A newer Huntworks version is published on GitHub — rebuild the container to upgrade';
         el.href = 'https://github.com/' + GH_REPO + '/releases';
         el.target = '_blank'; el.rel = 'noopener';
         el.innerHTML = icon('arrow-right', 12) + ' v' + esc(tag) + ' available';
@@ -791,7 +791,7 @@
     drop.addEventListener('click', e => { if (e.target.closest('#t-pass,#t-logout')) drop.classList.remove('open'); });
 
     // ---- server sync — fully automatic ----
-    // The HuntFlow container is the single source of truth (SQLite on its
+    // The Huntworks container is the single source of truth (SQLite on its
     // /data volume). Push: every data-key write schedules a save within 300 ms
     // (+ immediate flush when the tab hides); Pull: poll every 60 s, apply when
     // newer. Topbar pill: green = up; grey = click to retry.
@@ -807,16 +807,16 @@
           serverUp = true;
           lastPushed = data;
           set(LS.sync, data.meta);
-          if (!auto) window.toast('Synced to HuntFlow');
+          if (!auto) window.toast('Synced to Huntworks');
         })
         .catch(() => {
           serverUp = false;
-          if (!auto) window.toast('The HuntFlow container is not reachable — changes stay in this browser and sync when it is back');
+          if (!auto) window.toast('The Huntworks container is not reachable — changes stay in this browser and sync when it is back');
         });
     };
     let pushT = null;
     const queuePush = () => {
-      if (!user() || localStorage.getItem('huntflow_auto') === '0') return;
+      if (!user() || localStorage.getItem('huntworks_auto') === '0') return;
       clearTimeout(pushT);
       pushT = setTimeout(() => { pushT = null; syncOut(true); }, 300);
     };
@@ -829,7 +829,7 @@
     let lastSnap = DATA_KEYS.map(k => k + '=' + localStorage.getItem(k)).join('§');
     let downNotified = false;
     setInterval(() => {
-      if (!user() || localStorage.getItem('huntflow_auto') === '0') return;
+      if (!user() || localStorage.getItem('huntworks_auto') === '0') return;
       const snap = DATA_KEYS.map(k => k + '=' + localStorage.getItem(k)).join('§');
       if (snap === lastSnap) return;
       lastSnap = snap;
@@ -838,7 +838,7 @@
         // manually via the (grey, clickable) sync pill
         if (!downNotified) {
           downNotified = true;
-          window.toast('HuntFlow container is down — auto sync paused. Click the sync pill to retry.');
+          window.toast('Huntworks container is down — auto sync paused. Click the sync pill to retry.');
         }
         return;
       }
@@ -847,7 +847,7 @@
     const syncSt = bar.querySelector('#t-syncst');
     // green = in sync (< 30 min) · orange = out of sync · grey = server not running
     // Pill = status only (browsers cannot launch programs). When it turns
-    // grey, tell the user to restart via the launcher (start-huntflow).
+    // grey, tell the user to restart via the launcher (start-huntworks).
     let pillState = 'grey';
     const setSyncSt = (state, ts) => {
       const c = { green: 'var(--success)', orange: 'var(--warn)', grey: 'var(--muted)' }[state];
@@ -856,10 +856,10 @@
       syncSt.innerHTML = 'sync' + (ts ? ' ' + ts.slice(11, 16) : '');
       syncSt.title = state === 'green' ? 'In sync — last pull ' + ts + ' (automatic)'
         : state === 'orange' ? 'Out of sync — nothing new pulled in > 30 min'
-        : 'The HuntFlow container is not reachable — click to retry';
+        : 'The Huntworks container is not reachable — click to retry';
       syncSt.style.cursor = state === 'grey' ? 'pointer' : 'default';
       if (state === 'grey' && pillState !== 'grey') {
-        window.toast('The HuntFlow container is not reachable — edits stay in this browser and sync when it is back; click the pill to retry');
+        window.toast('The Huntworks container is not reachable — edits stay in this browser and sync when it is back; click the pill to retry');
       }
       if (state !== 'grey') downNotified = false;
       pillState = state;
@@ -874,12 +874,12 @@
           // server up but no data yet (nothing saved since first login)
           const s = get(LS.sync, null);
           setSyncSt('orange', s && s.ts);
-          syncSt.title = 'HuntFlow server is running but has no data yet';
+          syncSt.title = 'Huntworks server is running but has no data yet';
           return;
         }
         if (r.ok) {
           const d = await r.json();
-          if (d.meta && d.meta.mergedTs && localStorage.getItem('huntflow_auto') !== '0') {
+          if (d.meta && d.meta.mergedTs && localStorage.getItem('huntworks_auto') !== '0') {
             const p2 = get(LS.sync, null);
             if (!p2 || !p2.ts || Date.parse(p2.ts) < Date.parse(d.meta.mergedTs)) {
               applyRemote(d);
@@ -942,14 +942,14 @@
       };
       const r = role();
       if (!HINTS[r]) return;
-      const seen = get('huntflow_hints', {});
+      const seen = get('huntworks_hints', {});
       if (seen[r]) return;
       const b = document.createElement('div');
       b.className = 'hintbar reveal';
       b.innerHTML = icon('compass', 14) + '<span>' + HINTS[r] + '</span>' +
         '<button class="iconbtn" title="Dismiss">' + icon('x', 12) + '</button>';
       document.body.insertBefore(b, document.body.children[2] || null);
-      b.querySelector('button').onclick = () => { seen[r] = 1; set('huntflow_hints', seen); b.remove(); };
+      b.querySelector('button').onclick = () => { seen[r] = 1; set('huntworks_hints', seen); b.remove(); };
     })();
 
     // every card heading gets its 3D badge icon (keyword → icon; unmatched headings stay plain)
@@ -1225,7 +1225,7 @@
           lg.style.background = 'transparent';
         }
         const bn = el.querySelector('#t-brandname');
-        if (bn) bn.textContent = b.org || 'HuntFlow';
+        if (bn) bn.textContent = b.org || 'Huntworks';
       });
     } catch {}
   }
@@ -1247,7 +1247,7 @@
     loadBrand,
     put: (k, v) => set(k, v),      // write a data key to the local cache (auto-pushed to the server)
     dataKeys: () => DATA_KEYS.slice(),
-    wipe: () => Object.keys(localStorage).filter(k => k.startsWith('huntflow_')).forEach(k => localStorage.removeItem(k)),
+    wipe: () => Object.keys(localStorage).filter(k => k.startsWith('huntworks_')).forEach(k => localStorage.removeItem(k)),
     hydrate,
   };
 })();

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin · HuntFlow</title>
+<title>Admin · Huntworks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntflow_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
+<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntworks_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
 <link rel="stylesheet" href="css/app.css?v=14">
 <script src="js/data-embed.js"></script>
 <script src="js/app.js?v=19"></script>
@@ -24,7 +24,7 @@
   let brLogo = '', brLoaded = false;   // branding: logo data-URI pending save; fetch once per page load
   const ROLE_COLORS = { admin: '#059669', manager: '#d97706', analyst: '#0284c7', sdm: '#0d9488', sales: '#8e24aa' };
   const isOnline = name => {
-    const p = JSON.parse(localStorage.getItem('huntflow_presence') || '{}');
+    const p = JSON.parse(localStorage.getItem('huntworks_presence') || '{}');
     return p[name] && Date.now() - Date.parse(p[name]) < 5 * 60000;
   };
   const rolePill = u => {
@@ -41,7 +41,7 @@
     }
     const tenants = App.tenants(), users = App.users();
     const sdms = users.filter(u => ['sdm', 'sales'].includes(u.role));
-    const getSDM = id => JSON.parse(localStorage.getItem('huntflow_sdm_assign') || '{}')[id] || [];
+    const getSDM = id => JSON.parse(localStorage.getItem('huntworks_sdm_assign') || '{}')[id] || [];
     body.innerHTML = `
     <div class="grid g2">
       <div class="card">
@@ -148,7 +148,7 @@
       <h3>Branding <span class="count">organization</span></h3>
       <p class="hint" style="color:var(--muted);font-size:12px;margin-bottom:12px">
         Personalize the experience: the name and logo shown on the login page, the topbar and error pages.
-        Empty values keep the HuntFlow defaults; a factory reset does not clear the branding.
+        Empty values keep the Huntworks defaults; a factory reset does not clear the branding.
       </p>
       <div style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap">
         <div style="display:flex;flex-direction:column;gap:6px">
@@ -191,7 +191,7 @@
       document.getElementById('rn-save').onclick = () => {
         const name = rn.value.trim(); if (!name) return window.toast('Name required');
         const ts = App.tenants(); const t = ts.find(x => x.id === renaming);
-        if (t) { t.name = name; localStorage.setItem('huntflow_tenants', JSON.stringify(ts)); window.toast('Customer renamed'); }
+        if (t) { t.name = name; localStorage.setItem('huntworks_tenants', JSON.stringify(ts)); window.toast('Customer renamed'); }
         renaming = null; render();
       };
     }
@@ -204,15 +204,15 @@
       if (target && n) {
         const hs = App.hunts();
         hs.forEach(h => { if (h.tenant === id) h.tenant = target.id; });
-        localStorage.setItem('huntflow_hunts', JSON.stringify(hs));
+        localStorage.setItem('huntworks_hunts', JSON.stringify(hs));
         window.toast(n + ' hunts applied to ' + target.name);
       }
-      localStorage.setItem('huntflow_tenants', JSON.stringify(rest));
+      localStorage.setItem('huntworks_tenants', JSON.stringify(rest));
       render();
     });
     body.querySelectorAll('[data-del-user]').forEach(b => b.onclick = () => {
       if (!confirm('Remove user ' + b.dataset.delUser + '?')) return;
-      localStorage.setItem('huntflow_users', JSON.stringify(App.users().filter(u => u.name !== b.dataset.delUser)));
+      localStorage.setItem('huntworks_users', JSON.stringify(App.users().filter(u => u.name !== b.dataset.delUser)));
       render();
     });
     body.querySelectorAll('[data-edit-user]').forEach(b => b.onclick = () => { editing = b.dataset.editUser; render(); });
@@ -235,13 +235,13 @@
           us[i].name = name;
           us[i].role = role;
           if (App.GLOBAL_ROLES.includes(role)) us[i].tenant = 'global';
-          localStorage.setItem('huntflow_users', JSON.stringify(us));
+          localStorage.setItem('huntworks_users', JSON.stringify(us));
           if (npw) App.setPass(name, await App.hashPw(npw));
         }
         if (name !== editing) {
-          const map = JSON.parse(localStorage.getItem('huntflow_sdm_assign') || '{}');
+          const map = JSON.parse(localStorage.getItem('huntworks_sdm_assign') || '{}');
           if (map[editing]) { map[name] = map[editing]; delete map[editing]; }
-          localStorage.setItem('huntflow_sdm_assign', JSON.stringify(map));
+          localStorage.setItem('huntworks_sdm_assign', JSON.stringify(map));
         }
         editing = null; window.toast('User updated'); render();
       };
@@ -252,7 +252,7 @@
       const id = name.toLowerCase().replace(/\s+/g, '-');
       if (ts.some(t => t.id === id)) return window.toast('A customer with this name already exists');
       ts.push({ id, name: name.toUpperCase() });
-      localStorage.setItem('huntflow_tenants', JSON.stringify(ts));
+      localStorage.setItem('huntworks_tenants', JSON.stringify(ts));
       window.toast('Tenant ' + name + ' created'); render();
     };
     const roleSel = document.getElementById('nr');
@@ -265,7 +265,7 @@
       const us = App.users();
       if (us.some(x => x.name === name)) return window.toast('A user with this name already exists');
       us.push({ name, role, tenant: 'global', passHash: await App.hashPw(pw) });
-      localStorage.setItem('huntflow_users', JSON.stringify(us));
+      localStorage.setItem('huntworks_users', JSON.stringify(us));
       window.toast('User ' + name + ' added (password set)' + (role === 'sdm' || role === 'sales' ? ' — assign customers below' : ''));
       render();
     };
@@ -302,18 +302,18 @@
     // edit row + assignments card: dropdown adds (only unassigned options), ✕ removes
     body.querySelectorAll('[data-sdmadd]').forEach(sel => sel.onchange = () => {
       if (!sel.value) return;
-      const map = JSON.parse(localStorage.getItem('huntflow_sdm_assign') || '{}');
+      const map = JSON.parse(localStorage.getItem('huntworks_sdm_assign') || '{}');
       const cur = map[sel.dataset.sdmadd] || [];
       if (!cur.includes(sel.value)) cur.push(sel.value);
       map[sel.dataset.sdmadd] = cur;
-      localStorage.setItem('huntflow_sdm_assign', JSON.stringify(map));
+      localStorage.setItem('huntworks_sdm_assign', JSON.stringify(map));
       render();
     });
     body.querySelectorAll('[data-sdmrm]').forEach(b => b.onclick = () => {
       const [name, ten] = b.dataset.sdmrm.split(':');
-      const map = JSON.parse(localStorage.getItem('huntflow_sdm_assign') || '{}');
+      const map = JSON.parse(localStorage.getItem('huntworks_sdm_assign') || '{}');
       map[name] = (map[name] || []).filter(id => id !== ten);
-      localStorage.setItem('huntflow_sdm_assign', JSON.stringify(map));
+      localStorage.setItem('huntworks_sdm_assign', JSON.stringify(map));
       render();
     });
     // ---- branding: org name + logo (server meta; survives a factory reset) ----
@@ -371,7 +371,7 @@
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'huntflow-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.download = 'huntworks-backup-' + new Date().toISOString().slice(0, 10) + '.json';
       a.click(); URL.revokeObjectURL(a.href);
       window.toast('Backup downloaded (' + dKeys().length + ' data sets)');
     };
@@ -381,8 +381,8 @@
       if (!f) return;
       let data;
       try { data = JSON.parse(await f.text()); } catch { window.toast('Not a valid JSON file'); return; }
-      const keys = Object.keys(data).filter(k => k.startsWith('huntflow_'));
-      if (!keys.length) { window.toast('No HuntFlow data sets found in this file'); return; }
+      const keys = Object.keys(data).filter(k => k.startsWith('huntworks_'));
+      if (!keys.length) { window.toast('No Huntworks data sets found in this file'); return; }
       if (!confirm('Import will REPLACE all current data with ' + keys.length + ' data sets from ' + f.name + '. Continue?')) return;
       keys.forEach(k => localStorage.setItem(k, typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k])));
       // push the imported data to the server first, so the reload re-hydrates
@@ -396,7 +396,7 @@
       location.reload();
     };
     document.getElementById('d-reset').onclick = async () => {
-      if (!confirm('Reset to factory state? This deletes ALL data in the HuntFlow database (tenants, users, hunts, SLAs, references) and restores the initial setup: admin/admin, ACME tenant, 57 new hunts. Export a backup first if you need it.')) return;
+      if (!confirm('Reset to factory state? This deletes ALL data in the Huntworks database (tenants, users, hunts, SLAs, references) and restores the initial setup: admin/admin, ACME tenant, 57 new hunts. Export a backup first if you need it.')) return;
       App.wipe();
       // Re-seed locally WITHOUT re-hydrating (a wipe must not be immediately
       // refilled with the pre-reset server data), then POST the seed snapshot:
@@ -407,8 +407,8 @@
       try { await fetch('/api/reset', { method: 'POST', body: JSON.stringify(data) }); } catch {}
       // Fresh "now" sync stamp so the auto-pull does not import stale
       // pre-reset data and wipe the just-restored factory backlog.
-      localStorage.setItem('huntflow_sync', JSON.stringify({ by: 'factory', fp: 'reset', ts: new Date().toISOString() }));
-      window.toast('Factory reset: the HuntFlow database is back to seed values');
+      localStorage.setItem('huntworks_sync', JSON.stringify({ by: 'factory', fp: 'reset', ts: new Date().toISOString() }));
+      window.toast('Factory reset: the Huntworks database is back to seed values');
       location.href = 'login.html';
     };
     document.getElementById('d-info').textContent =

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Manager Dashboard · HuntFlow</title>
+<title>Manager Dashboard · Huntworks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntflow_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
+<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntworks_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
 <link rel="stylesheet" href="css/app.css?v=14">
 <script src="js/data-embed.js"></script>
 <script src="js/app.js?v=19"></script>
@@ -119,7 +119,7 @@
     }
     const days = App.rangeDays(), allT = App.tenants();
     // scope: one customer (its real data) or all customers (aggregated)
-    const sc = localStorage.getItem('huntflow_mgr_scope');
+    const sc = localStorage.getItem('huntworks_mgr_scope');
     const scope = sc && allT.some(t => t.id === sc) ? sc : 'all';
     const tenants = scope === 'all' ? allT : allT.filter(t => t.id === scope);
     const scopeSel = document.getElementById('scope');
@@ -346,12 +346,12 @@
         ['SOC handover', ['Customer', 'ID', 'Subject', 'Runs', 'SOC state'], socList.map(h => [(tenants.find(t => t.id === h.tenant) || {}).name, h.id, h.subject, h.runs || 0, h.socSent ? 'sent ' + (h.socSentDate || '') + ' by ' + (h.socSentBy || '') : h.socProposed ? 'proposed by ' + (h.socProposedBy || '') : '—'])],
         ['Recent hunts', ['ID', 'Customer', 'Subject', 'Status', 'Date', 'Hrs', 'Incidents'], recent.map(h => [h.id, (tenants.find(t => t.id === h.tenant) || {}).name, h.subject, h.status, h.date || '—', h.time || 0, h.incidents || 0])],
       ],
-      note: 'HuntFlow · manager dashboard · last ' + rangeLabel,
+      note: 'Huntworks · manager dashboard · last ' + rangeLabel,
     };
   }
   App.seed().then(() => {
     App.chrome(); render(); App.onchange(render);
-    document.getElementById('scope').onchange = e => { localStorage.setItem('huntflow_mgr_scope', e.target.value); render(); };
+    document.getElementById('scope').onchange = e => { localStorage.setItem('huntworks_mgr_scope', e.target.value); render(); };
     document.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => report && Export.run(b.dataset.exp, report));
   });
 })();

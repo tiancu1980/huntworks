@@ -55,4 +55,4 @@ def snap(conn):
           'passHash': 'hf-set' if u['pass_hash'] else None} for u in rows])
 
 
-MODULE = {'key': 'huntflow_users', 'ddl': DDL, 'merge': merge, 'snap': snap}
+MODULE = {'key': 'huntworks_users', 'ddl': DDL, 'merge': merge, 'snap': snap}

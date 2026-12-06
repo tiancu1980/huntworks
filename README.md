@@ -1,8 +1,8 @@
 # Threat-Hunting-MaGMa-doker — self-contained Docker deployment
 
-The HuntFlow threat-hunting app (a copy of `th-magma-public`) in one container:
+The Huntworks threat-hunting app (a copy of `th-magma-public`) in one container:
 a stdlib-only Python server + a SQLite database (the single source of truth).
-No host installation: `docker run` → open a browser. HuntFlow runs threat
+No host installation: `docker run` → open a browser. Huntworks runs threat
 hunting across **many customers (tenants)**: a cross-customer portfolio
 backlog, the same hunt run separately per customer, and aggregated dashboards
 for the roles that own more than one.
@@ -12,13 +12,13 @@ A step-by-step usage guide for every role (admin, manager, analyst, SDM, sales)
 
 ## Watch the 90-second promo
 
-<video src="https://github.com/tiancu1980/huntflow/releases/download/v1.3.0/huntflow-promo.mp4" controls muted loop playsinline width="100%"></video>
+<video src="https://github.com/tiancu1980/huntworks/releases/download/v1.4.0/huntworks-promo.mp4" controls muted loop playsinline width="100%"></video>
 
-[Download the promo (MP4)](https://github.com/tiancu1980/huntflow/releases/download/v1.3.0/huntflow-promo.mp4)
+[Download the promo (MP4)](https://github.com/tiancu1980/huntworks/releases/download/v1.4.0/huntworks-promo.mp4)
 
 ## The multi-tenant portfolio
 
-HuntFlow is a service delivered to many customers. The app is multi-tenant from
+Huntworks is a service delivered to many customers. The app is multi-tenant from
 the start — every hunt, KPI and SLA is scoped to a tenant — and the dashboard
 roles (Manager, SDM, Analyst) already aggregate across the tenants they can
 access. The portfolio layer adds three things on top of that:
@@ -48,7 +48,7 @@ and the KPI engine was left untouched. Clones are independent after creation —
 editing one does not change its siblings.
 
 **Access.** Global roles (admin, manager, analyst) see every tenant; an SDM
-sees the customers it is assigned (`huntflow_sdm_assign`). The portfolio, the
+sees the customers it is assigned (`huntworks_sdm_assign`). The portfolio, the
 initiate picker and the New-Hunt customer picker all list only accessible
 customers, and the dashboards aggregate over that same set.
 
@@ -93,8 +93,8 @@ section **Reports & exports**.
 ## Deploy
 
 ```
-docker build -t huntflow .
-docker run -d --name huntflow -p 8080:8080 -v huntflow-data:/data huntflow
+docker build -t huntworks .
+docker run -d --name huntworks -p 8080:8080 -v huntworks-data:/data huntworks
 ```
 
 Open `http://localhost:8080` (or `http://<machine-ip>:8080` from the LAN).
@@ -106,26 +106,26 @@ with a policy password.
 
 ## Data
 
-Everything lives in one SQLite file on the `huntflow-data` **named volume**:
-`/data/huntflow.db` — hunts, users, tenants, SLAs, SDM assignments, references,
+Everything lives in one SQLite file on the `huntworks-data` **named volume**:
+`/data/huntworks.db` — hunts, users, tenants, SLAs, SDM assignments, references,
 presence, flags. The database runs in WAL mode (a `-wal`/`-shm` pair sits beside
 the main file); see Upgrading for how to back it up safely.
 
 ## Upgrading (data survives)
 
-The `huntflow-data` named volume is decoupled from the container and the image:
-it survives `docker build` and `docker rm huntflow`. To upgrade, rebuild and
+The `huntworks-data` named volume is decoupled from the container and the image:
+it survives `docker build` and `docker rm huntworks`. To upgrade, rebuild and
 re-run against the **same volume name** — your hunts and accounts come straight
 back:
 
 ```
-docker build -t huntflow .
-docker rm huntflow          # removes the container only, not the volume
-docker run -d --name huntflow -p 8080:8080 -v huntflow-data:/data huntflow
+docker build -t huntworks .
+docker rm huntworks          # removes the container only, not the volume
+docker run -d --name huntworks -p 8080:8080 -v huntworks-data:/data huntworks
 ```
 
 Data is lost **only** if the volume itself is removed: never `docker volume rm
-huntflow-data`, and be careful with `docker volume prune` / `docker system
+huntworks-data`, and be careful with `docker volume prune` / `docker system
 prune -a` and a Docker Desktop reinstall — each can drop it.
 
 Schema changes ride along automatically: on every start the server runs an
@@ -136,8 +136,8 @@ one: §Schema & migrations.
 Backup before you upgrade (WAL-safe, one file, no downtime):
 
 ```
-docker exec huntflow python -c "import sqlite3; c=sqlite3.connect('/data/huntflow.db'); c.execute('PRAGMA wal_checkpoint(TRUNCATE)'); c.close()"
-docker cp huntflow:/data/huntflow.db .\huntflow-backup.db
+docker exec huntworks python -c "import sqlite3; c=sqlite3.connect('/data/huntworks.db'); c.execute('PRAGMA wal_checkpoint(TRUNCATE)'); c.close()"
+docker cp huntworks:/data/huntworks.db .\huntworks-backup.db
 ```
 
 ## Without Docker (local test)
@@ -145,7 +145,7 @@ docker cp huntflow:/data/huntflow.db .\huntflow-backup.db
 ```
 python server.py
 ```
-serves the identical app on `0.0.0.0:8080` with the DB at `./huntflow.db`.
+serves the identical app on `0.0.0.0:8080` with the DB at `./huntworks.db`.
 
 ## Known issues
 
@@ -169,8 +169,8 @@ The current limitations of this deployment. A full security audit was run
   running as a dedicated non-root user is a documented recommendation, not a
   defect.
 - **Factory-reset edge (latent).** The real UI reset re-seeds hunts + tenant
-  only (no `huntflow_users`), so it always lands on a working admin/admin. A
-  *synthetic* reset payload that carries a `huntflow_users` list whose password
+  only (no `huntworks_users`), so it always lands on a working admin/admin. A
+  *synthetic* reset payload that carries a `huntworks_users` list whose password
   hash ends up NULL can leave that account locked out (login returns `nopass`);
   no UI button produces this, and import uses `/api/save`, which preserves the
   stored hash. Flagged as a hardening opportunity; no code change applied.
@@ -187,7 +187,7 @@ Not built yet.
   weekly/monthly per SLA) without initiating them by hand each time.
 - **AI-model connections** — chat/analysis against ChatGPT, Claude, Gemini, or
   any local model behind an OpenAI-compatible API (bring your own key).
-- **MCP deployment** — expose HuntFlow as an MCP server (and/or consume MCP
+- **MCP deployment** — expose Huntworks as an MCP server (and/or consume MCP
   tools) so agents can drive hunts directly.
 - **Webhook** — inbound/outbound webhooks: notify on hunt status change, or
   receive external triggers to start a hunt.

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plugins · HuntFlow</title>
+<title>Plugins · Huntworks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntflow_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
+<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntworks_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
 <link rel="stylesheet" href="css/app.css?v=14">
 <script src="js/data-embed.js"></script>
 <script src="js/app.js?v=19"></script>
@@ -52,10 +52,10 @@
   const E = App.esc;
   const PLUGINS = [
     { id: 'mcp', icon: 'radio', name: 'MCP Connector',
-      desc: 'Expose HuntFlow — hunts, backlog and references — to any MCP client (Claude, OpenWebUI, …) through a local endpoint.',
+      desc: 'Expose Huntworks — hunts, backlog and references — to any MCP client (Claude, OpenWebUI, …) through a local endpoint.',
       fields: [['endpoint', 'Endpoint URL', 'text', 'http://your-host:8080/mcp']] },
     { id: 'api', icon: 'zap', name: 'REST API',
-      desc: 'HuntFlow data as plain API endpoints — integrate hunts, KPIs and the backlog into your own tooling.',
+      desc: 'Huntworks data as plain API endpoints — integrate hunts, KPIs and the backlog into your own tooling.',
       fields: [['endpoint', 'API base URL', 'text', 'http://your-host:8080/api']] },
     { id: 'llm', icon: 'compass', name: 'LLM Connector',
       desc: 'Connect an AI platform — Anthropic, Google, OpenAI or any OpenAI-compatible endpoint — to draft hunts and analyze results.',
@@ -73,7 +73,7 @@
   ];
 
   function render() {
-    const st = JSON.parse(localStorage.getItem('huntflow_plugins') || '{}');
+    const st = JSON.parse(localStorage.getItem('huntworks_plugins') || '{}');
     document.getElementById('cards').innerHTML = PLUGINS.map((p, i) => {
       const c = st[p.id] || {};
       const on = !!c.on;
@@ -105,28 +105,28 @@
     }).join('');
     document.querySelectorAll('#cards .switch input').forEach(cb => cb.onchange = () => {
       const id = cb.dataset.id;
-      const all = JSON.parse(localStorage.getItem('huntflow_plugins') || '{}');
+      const all = JSON.parse(localStorage.getItem('huntworks_plugins') || '{}');
       const cur = all[id] || {};
       all[id] = Object.assign({}, cur, { on: cb.checked });
-      App.put('huntflow_plugins', all);
+      App.put('huntworks_plugins', all);
       render();
     });
     document.querySelectorAll('#cards input[type=text].f').forEach(inp => inp.onchange = () => {
       const id = inp.id.slice(2).split('-');
-      const all = JSON.parse(localStorage.getItem('huntflow_plugins') || '{}');
+      const all = JSON.parse(localStorage.getItem('huntworks_plugins') || '{}');
       const cur = all[id[0]] || {};
       cur[id[1]] = inp.value;
       all[id[0]] = cur;
-      App.put('huntflow_plugins', all);
+      App.put('huntworks_plugins', all);
       render();
     });
     document.querySelectorAll('#cards select.f').forEach(sel => sel.onchange = () => {
       const id = sel.id.slice(2).split('-');
-      const all = JSON.parse(localStorage.getItem('huntflow_plugins') || '{}');
+      const all = JSON.parse(localStorage.getItem('huntworks_plugins') || '{}');
       const cur = all[id[0]] || {};
       cur[id[1]] = sel.value;
       all[id[0]] = cur;
-      App.put('huntflow_plugins', all);
+      App.put('huntworks_plugins', all);
       render();
     });
   }

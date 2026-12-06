@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sales Pitch · HuntFlow</title>
+<title>Sales Pitch · Huntworks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntflow_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
+<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntworks_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
 <link rel="stylesheet" href="css/app.css?v=14">
 <script src="js/data-embed.js"></script>
 <script src="js/calculator-data.js"></script>
@@ -248,7 +248,7 @@
         ['What the customer can expect', ['Item'], C.tiers[tier].expect.map(x => [x])],
         ['Sample hunts', ['ID', 'Subject', 'L1 → L2', 'Tactics', 'Typical dwell', 'Incidents found'], samples.map(h => [h.id, h.subject, h.l1 + ' → ' + h.l2id, (App.L1_TO_TACTIC[h.l1] || []).join(', ') || '—', h.dwell ? h.dwell + ' h' : '—', h.incidents || 0])],
       ],
-      note: 'HuntFlow · sales pitch · illustrative projections, based on the hunt library',
+      note: 'Huntworks · sales pitch · illustrative projections, based on the hunt library',
     };
   }
 

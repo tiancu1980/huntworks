@@ -34,4 +34,4 @@ def snap(conn):
     return True, json.dumps([json.loads(r['data']) for r in rows])
 
 
-MODULE = {'key': 'huntflow_hunts', 'ddl': DDL, 'merge': merge, 'snap': snap}
+MODULE = {'key': 'huntworks_hunts', 'ddl': DDL, 'merge': merge, 'snap': snap}

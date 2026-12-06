@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Backlog · HuntFlow</title>
+<title>Backlog · Huntworks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntflow_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
+<script>(function(){try{var u=JSON.parse(localStorage.getItem("huntworks_ui")||"{}")||{},r=document.documentElement;r.dataset.theme=u.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(u.accent)r.dataset.accent=u.accent}catch(e){}})();</script>
 <link rel="stylesheet" href="css/app.css?v=14">
 <script src="js/data-embed.js"></script>
 <script src="js/app.js?v=19"></script>
@@ -61,7 +61,7 @@
   const canInitiate = () => ['admin', 'manager'].includes(App.role());  // admin + manager send to Initiate; other roles only queue
   const today = () => new Date().toISOString().slice(0, 10);
   let filter = 'all';
-  let scope = localStorage.getItem('huntflow_backlog_scope') || 'all';   // 'all' = aggregated portfolio, else one customer id
+  let scope = localStorage.getItem('huntworks_backlog_scope') || 'all';   // 'all' = aggregated portfolio, else one customer id
   const HINT_SINGLE = 'All threat hunts for this customer. Pull a number of them into the next hunting session — never-run hunts first, then the oldest last run.';
   const HINT_PORTFOLIO = 'Cross-customer portfolio — each hunt concept is grouped across every customer you can access. Run it separately per customer (own status, runs and KRI).';
   const curTenant = () => scope === 'all' ? App.tenant() : scope;
@@ -233,7 +233,7 @@
   };
   document.getElementById('scope').addEventListener('change', e => {
     scope = e.target.value;
-    localStorage.setItem('huntflow_backlog_scope', scope);
+    localStorage.setItem('huntworks_backlog_scope', scope);
     render();
   });
 

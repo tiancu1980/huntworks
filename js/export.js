@@ -180,14 +180,14 @@ window.Export = (function () {
   .note { color:#5b6b7d; font-size:11px; margin-top:14px; }
   .ft { color:#8b95a5; font-size:10.5px; margin-top:22px; border-top:1px solid #d8e0ea; padding-top:8px; }
 </style></head><body>
-<div class="hd"><div class="wm">HUNTFLOW</div>
+<div class="hd"><div class="wm">HUNTWORKS</div>
 <h1>Threat hunting — ${esc(r.customer)}</h1>
 <div class="sub">Tier: <b>${esc(r.tier)}</b> &nbsp;·&nbsp; Generated: ${esc(date)}</div></div>
 ${kpis ? `<div class="kpis">${kpis}</div>` : ''}
 ${(r.sections || []).map(s => `<h2>${esc(s[0])}</h2><table><thead><tr>${s[1].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
   s[2].map(row => `<tr>${row.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') + `</tbody></table>`).join('')}
 ${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}
-<div class="ft">HuntFlow &nbsp;·&nbsp; ${esc(date)}</div>
+<div class="ft">Huntworks &nbsp;·&nbsp; ${esc(date)}</div>
 </body></html>`;
   }
 
@@ -271,7 +271,7 @@ ${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}
     });
     if (r.note) { y += 14; text(r.note, M, y, '400 12px ' + F, JC.muted); }
     c.fillStyle = JC.border; c.fillRect(0, H - 40, W, 1);
-    text('HuntFlow  ·  ' + new Date().toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }), M, H - 18, '400 11px ' + F, JC.muted);
+    text('Huntworks  ·  ' + new Date().toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }), M, H - 18, '400 11px ' + F, JC.muted);
     const a = document.createElement('a');
     a.href = cv.toDataURL('image/jpeg', 0.92);
     return a;   // caller converts to a blob via the data-URI
