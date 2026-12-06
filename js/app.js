@@ -18,7 +18,7 @@
     'huntworks_migrated2', 'huntworks_migrated3', 'huntworks_plugins',
   ];
   // the version baked into this build — compared with the GitHub latest release (topbar notice)
-  const APP_VERSION = '1.4.0';
+  const APP_VERSION = '1.5.0';
   const GH_REPO = 'tiancu1980/huntworks';
   let onDataWrite = null;      // chrome() installs the ~300 ms debounced push
   let lastPushed = null;       // last successful snapshot — conflict detection

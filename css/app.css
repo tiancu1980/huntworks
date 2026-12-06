@@ -448,6 +448,13 @@ nav .navdrop a:hover svg { transform: translateX(2px); }
 }
 .card h3:hover svg { transform: translateY(-1px) rotate(-3deg); }
 /* icon buttons get a gentle tilt on hover */
+/* base ghost-button look so .iconbtn outside .themectl (e.g. hintbar dismiss) isn't a native button */
+.iconbtn {
+  width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+  background: transparent; border: 1px solid transparent; color: var(--muted); cursor: pointer;
+  transition: all var(--t-fast) var(--ease);
+}
+.iconbtn:hover { color: var(--text); background: var(--surface2); border-color: var(--border); }
 .iconbtn:hover svg { transform: rotate(-8deg) scale(1.1); }
 
 /* ---------- v1.3.0 readability / modern-look pass ---------- */
