@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>sales-pipeline — Sales pitch</title>
+<link rel="stylesheet" href="scene.css"></head>
+<body>
+<canvas id="web" width="1920" height="1080"></canvas>
+
+<section id="intro" class="ph">
+  <div class="bigmark">H<span class="ring" id="r1"></span></div>
+  <div class="t-brand">Huntworks</div>
+  <div class="t-topic">Sales pitch</div>
+  <div class="t-sub">Package the offer and project outcomes</div>
+</section>
+
+<section id="pa" class="ph">
+  <div class="sec-title">Sales Pitch · Packaging</div>
+  <div class="win" style="width:1240px">
+    <div class="win-body">
+      <div class="chips" style="margin-bottom:26px">
+        <span class="chip">Tier: Tier 2 — Minimal, Structured</span>
+        <span class="chip sel" id="ftier">Tier 3 — Procedural, Structured</span>
+        <span class="chip">Frequency: Weekly</span>
+        <span class="chip">Assets: ≤ 1500</span>
+        <span class="chip">Concurrent: 15</span>
+        <span class="chip">Ad-hoc / mo: 1</span>
+      </div>
+      <div class="kpis">
+        <div class="kpi" style="width:270px"><div class="v" id="k1">0</div><div class="l">Planned runs / month</div></div>
+        <div class="kpi" style="width:270px"><div class="v" id="k2">0</div><div class="l">Hunts per year</div></div>
+        <div class="kpi" style="width:270px"><div class="v" id="k3">0</div><div class="l">Committed hours / month</div></div>
+        <div class="kpi" style="width:270px"><div class="v" id="k4">0</div><div class="l">ATT&amp;CK tactics covered</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pb" class="ph">
+  <div class="win" style="width:1240px">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">Delivery forecast · first 12 months</span></div>
+    <div class="win-body tight">
+      <div class="row" style="color:var(--muted);font-size:17px;font-weight:700">
+        <span style="width:120px">Month</span><span style="width:220px">Planned runs</span><span class="grow">Incidents (typical)</span><span style="width:220px">Incidents (top 10%)</span><span style="width:220px">Committed hours</span></div>
+      <div class="row"><span style="width:120px">1</span><span style="width:220px">8</span><span class="grow">14</span><span style="width:220px">26</span><span style="width:220px">27.0 h</span></div>
+      <div class="row"><span style="width:120px">2</span><span style="width:220px">13</span><span class="grow">22</span><span style="width:220px">38</span><span style="width:220px">43.2 h</span></div>
+      <div class="row" style="border-bottom:0;opacity:.6"><span style="width:120px">…</span><span style="width:220px">16</span><span class="grow">27</span><span style="width:220px">47</span><span style="width:220px">54.0 h</span></div>
+    </div>
+  </div>
+  <div class="t-sub" style="margin-top:26px">Tier promise · sample hunts from the library · export PDF / XLSX / JPEG</div>
+</section>
+
+<section id="outro" class="ph">
+  <div class="play"><span class="tri"></span><span class="ring" id="r2"></span></div>
+  <div class="t-brand" style="font-size:48px">Offer, projected</div>
+  <div class="t-sub">Sales → Sales pitch. Press ▶ in the top bar of any page for this guide again.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+(function () {
+  const { web, fade, ease, seg, $, set, ring } = HW;
+  const draw = web($('web'), 61);
+
+  window.renderAtTime = function (t) {
+    draw(t);
+    set($('intro'), fade(t, 0, 1, 5.5, 6.5));
+    ring($('r1'), t, 120, 220, 2.8, 0.5);
+    set($('pa'), fade(t, 6.5, 7.5, 32, 34), 20);
+    $('ftier').classList.toggle('sel', t >= 12);
+    const p = ease(seg(t, 14, 22));
+    $('k1').textContent = Math.round(16 * p);
+    $('k2').textContent = Math.round(192 * p);
+    $('k3').textContent = Math.round(54 * p);
+    $('k4').textContent = Math.round(12 * p) + '/14';
+    set($('pb'), fade(t, 34, 35, 58, 60), 20);
+    set($('outro'), ease(seg(t, 58.8, 60)), 20);
+    ring($('r2'), t, 150, 130, 2.4, 0.45, 61);
+  };
+  window.renderAtTime(0);
+})();
+</script>
+</body>
+</html>

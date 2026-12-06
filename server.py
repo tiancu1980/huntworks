@@ -53,7 +53,7 @@ MIME = {
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8', '.json': 'application/json',
     '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
-    '.ico': 'image/x-icon', '.woff2': 'font/woff2',
+    '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.mp4': 'video/mp4',
 }
 MAX_BODY = 5 * 1024 * 1024          # POST bodies larger than this are rejected (413)
 MAX_LOGO = 1500 * 1024              # base64 data-URI cap for the custom logo (~1.1 MiB)

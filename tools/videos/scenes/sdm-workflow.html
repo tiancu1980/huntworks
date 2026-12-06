@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>sdm-workflow — SDM view</title>
+<link rel="stylesheet" href="scene.css"></head>
+<body>
+<canvas id="web" width="1920" height="1080"></canvas>
+
+<section id="intro" class="ph">
+  <div class="bigmark">H<span class="ring" id="r1"></span></div>
+  <div class="t-brand">Huntworks</div>
+  <div class="t-topic">SDM view</div>
+  <div class="t-sub">KPIs, the TaHiTI process and SOC proposals</div>
+</section>
+
+<section id="pa" class="ph">
+  <div class="sec-title">SDM View · DEMO</div>
+  <div class="cols" style="gap:16px">
+    <div class="col" style="width:340px"><h3>I · Initiate</h3>
+      <div class="card">CC-RDP-01<div class="t2">Trigger hunt → create abstract → backlog</div></div>
+      <div class="card" style="opacity:.6">AO-CRE-02<div class="t2">proposal</div></div></div>
+    <div class="col" style="width:340px"><h3>II · Hunt</h3>
+      <div class="card hot">IN-DEF-01 · PS Encoded Commands<div class="t2">Define / refine → execute</div></div>
+      <div class="card" style="opacity:.6">EX-NET-01<div class="t2">refining</div></div></div>
+    <div class="col" style="width:340px"><h3>III · Finalize</h3>
+      <div class="card">CC-RDP-02<div class="t2">Document → handover → backlog update</div></div></div>
+  </div>
+  <div class="t-sub" style="margin-top:26px">Threat hunting process — TaHiTI, per customer</div>
+</section>
+
+<section id="pb" class="ph">
+  <div class="win" style="width:1150px">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">SOC proposals</span></div>
+    <div class="win-body tight">
+      <div class="row" style="color:var(--muted);font-size:17px;font-weight:700">
+        <span style="width:180px">ID</span><span class="grow">Subject</span><span style="width:90px">Runs</span><span style="width:400px">SOC state</span></div>
+      <div class="row"><span style="width:180px">IN-MAL-05</span>
+        <span class="grow">LOLBin exploit via CustomScripting<div class="t2">mature — candidate for SOC handover</div></span>
+        <span style="width:90px">6</span>
+        <span style="width:400px"><span class="btn" id="socbtn" style="padding:10px 22px;font-size:17px">Propose to SOC</span></span></div>
+      <div class="row" id="socdone" style="opacity:0;border-bottom:0"><span style="width:180px">IN-MAL-05</span>
+        <span class="grow">LOLBin exploit via CustomScripting</span>
+        <span style="width:90px">6</span>
+        <span style="width:400px"><span class="badge b-queued">proposed — awaiting manager</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="outro" class="ph">
+  <div class="play"><span class="tri"></span><span class="ring" id="r2"></span></div>
+  <div class="t-brand" style="font-size:48px">Delivery, in one view</div>
+  <div class="t-sub">SDM → SDM view. Press ▶ in the top bar of any page for this guide again.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+(function () {
+  const { web, fade, ease, seg, $, set, ring } = HW;
+  const draw = web($('web'), 53);
+
+  window.renderAtTime = function (t) {
+    draw(t);
+    set($('intro'), fade(t, 0, 1, 5.5, 6.5));
+    ring($('r1'), t, 120, 220, 2.8, 0.5);
+    set($('pa'), fade(t, 6.5, 7.5, 30, 32), 20);
+    set($('pb'), fade(t, 32, 33, 58, 60), 20);
+    const prop = ease(seg(t, 42, 43.5));
+    $('socdone').style.opacity = String(prop);
+    $('socbtn').style.opacity = String(1 - prop);
+    set($('outro'), ease(seg(t, 58.8, 60)), 20);
+    ring($('r2'), t, 150, 130, 2.4, 0.45, 61);
+  };
+  window.renderAtTime(0);
+})();
+</script>
+</body>
+</html>

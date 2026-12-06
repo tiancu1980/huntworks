@@ -1,0 +1,15 @@
+{
+  "duration": 70,
+  "voice": "en-US-JennyNeural",
+  "music": { "mood": "tutorial", "volume": 0.15 },
+  "lines": [
+    { "at": 0.8,  "text": "Welcome to Huntworks. This guide shows how a manager reviews and approves hunts." },
+    { "at": 7.5,  "text": "The threat hunts list shows every hunt: identifier, subject, status, and runs." },
+    { "at": 16.0, "text": "Open one and you get the stepper: new, proposal, refining, finalized." },
+    { "at": 24.0, "text": "A proposal hunt needs your approval before an analyst can run it. Press approve proposal." },
+    { "at": 34.0, "text": "Once approved, advance the hunt to refining — the analyst runs it from there." },
+    { "at": 43.0, "text": "After three or more runs a hunt turns mature — then you can send it to the S O C as a detection." },
+    { "at": 53.0, "text": "Approve, advance, hand over — that is the manager's loop." },
+    { "at": 60.5, "text": "That is it for reviewing hunts. Press the play button in the top bar of any page to revisit this guide." }
+  ]
+}

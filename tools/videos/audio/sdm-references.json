@@ -1,0 +1,15 @@
+{
+  "duration": 70,
+  "voice": "en-US-JennyNeural",
+  "music": { "mood": "tutorial", "volume": 0.15 },
+  "lines": [
+    { "at": 0.8,  "text": "Welcome to Huntworks. This guide shows the references page — the shared libraries behind every hunt." },
+    { "at": 7.5,  "text": "Four libraries: data sources, scope, analysis techniques, and the machine-learning portfolio." },
+    { "at": 16.0, "text": "Each entry is a name and a description — add your own and it gets a custom tag." },
+    { "at": 25.0, "text": "The M L portfolio is where new machine-learning threat hunts get added." },
+    { "at": 33.0, "text": "The status legend explains every pill color you see across the app." },
+    { "at": 41.0, "text": "And L two attack types are added per kill chain stage — reconnaissance through actions on objectives." },
+    { "at": 51.0, "text": "Keep these current and every new hunt inherits them." },
+    { "at": 60.5, "text": "That is it for references. Press the play button in the top bar of any page to revisit this guide." }
+  ]
+}

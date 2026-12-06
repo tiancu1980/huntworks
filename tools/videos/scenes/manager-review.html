@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>manager-review — Approving &amp; reviewing hunts</title>
+<link rel="stylesheet" href="scene.css"></head>
+<body>
+<canvas id="web" width="1920" height="1080"></canvas>
+
+<section id="intro" class="ph">
+  <div class="bigmark">H<span class="ring" id="r1"></span></div>
+  <div class="t-brand">Huntworks</div>
+  <div class="t-topic">Approving &amp; reviewing hunts</div>
+  <div class="t-sub">Approve proposals, advance hunts, send to the SOC</div>
+</section>
+
+<section id="pa" class="ph">
+  <div class="win" style="width:1240px">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">Threat Hunts</span></div>
+    <div class="win-body tight">
+      <div class="row" style="color:var(--muted);font-size:17px;font-weight:700">
+        <span style="width:180px">ID</span><span class="grow">Subject</span><span style="width:170px">Status</span><span style="width:110px">Runs</span></div>
+      <div class="row hl" id="rrow"><span style="width:180px" class="mono">AO-CRE-02</span>
+        <span class="grow">procdump.exe invoked with suspicious arguments<div class="t2">Actions on Objectives → AO-CRE</div></span>
+        <span class="badge b-queued" style="width:170px;text-align:center">proposal</span>
+        <span style="width:110px">2</span></div>
+      <div class="row" style="opacity:.55"><span style="width:180px">IN-DEF-01</span>
+        <span class="grow">PS Encoded Commands<div class="t2">Installation → IN-DEF</div></span>
+        <span class="badge b-active" style="width:170px;text-align:center">refining</span>
+        <span style="width:110px">5</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="pb" class="ph">
+  <div class="sec-title">Open the hunt — approve, then advance</div>
+  <div class="win" style="width:1050px">
+    <div class="win-body">
+      <div class="pills" style="gap:18px;margin-bottom:30px">
+        <div class="pill" id="s1" style="padding:14px 30px;font-size:20px">new</div><span class="arrow" style="font-size:26px">→</span>
+        <div class="pill on" id="s2" style="padding:14px 30px;font-size:20px">proposal</div><span class="arrow" style="font-size:26px">→</span>
+        <div class="pill" id="s3" style="padding:14px 30px;font-size:20px">refining</div><span class="arrow" style="font-size:26px">→</span>
+        <div class="pill" id="s4" style="padding:14px 30px;font-size:20px">finalized</div>
+      </div>
+      <span class="btn" id="apbtn">Approve proposal</span>
+      <span class="badge b-done" id="apnote" style="opacity:0;margin-left:18px">approved — the analyst can run it</span>
+      <div class="row" style="border:0;padding:24px 0 0"><div class="grow" style="font-size:20px;color:var(--muted)">3+ runs → mature → <b style="color:var(--text)">Send to SOC detections</b></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="outro" class="ph">
+  <div class="play"><span class="tri"></span><span class="ring" id="r2"></span></div>
+  <div class="t-brand" style="font-size:48px">Approved and advanced</div>
+  <div class="t-sub">Manager → Hunts. Press ▶ in the top bar of any page for this guide again.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+(function () {
+  const { web, fade, ease, seg, $, set, ring } = HW;
+  const draw = web($('web'), 41);
+
+  window.renderAtTime = function (t) {
+    draw(t);
+    set($('intro'), fade(t, 0, 1, 5.5, 6.5));
+    ring($('r1'), t, 120, 220, 2.8, 0.5);
+    set($('pa'), fade(t, 6.5, 7.5, 28, 30), 30);
+    set($('pb'), fade(t, 30, 31, 58, 60), 20);
+    $('apnote').style.opacity = String(ease(seg(t, 38, 39.5)));
+    const adv = t >= 40;
+    $('s2').classList.toggle('on', !adv);
+    $('s3').classList.toggle('on', adv);
+    $('apbtn').textContent = adv ? 'Advance → refining (run the hunt)' : 'Approve proposal';
+    set($('outro'), ease(seg(t, 58.8, 60)), 20);
+    ring($('r2'), t, 150, 130, 2.4, 0.45, 61);
+  };
+  window.renderAtTime(0);
+})();
+</script>
+</body>
+</html>

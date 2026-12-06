@@ -1,0 +1,15 @@
+{
+  "duration": 70,
+  "voice": "en-US-JennyNeural",
+  "music": { "mood": "tutorial", "volume": 0.15 },
+  "lines": [
+    { "at": 0.8,  "text": "Welcome to Huntworks. This guide shows the backlog — how the next hunting session gets filled." },
+    { "at": 7.5,  "text": "The backlog panel holds every hunt for the customer, filterable by status." },
+    { "at": 15.0, "text": "On the right sits the next session — empty until you pull hunts into it." },
+    { "at": 23.0, "text": "Set how many hunts you want, then press shuffle to next session." },
+    { "at": 31.0, "text": "Huntworks pulls never-run hunts first, then the oldest last run." },
+    { "at": 40.0, "text": "The hunts move over, marked scheduled — ready for the analyst." },
+    { "at": 47.0, "text": "Send all, clear session, approve, and initialize all live on this page." },
+    { "at": 60.5, "text": "That is it for the backlog. Press the play button in the top bar of any page to revisit this guide." }
+  ]
+}

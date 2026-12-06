@@ -12,3 +12,7 @@ CLAUDE.local.md
 PLAN.md
 SECURITY-VERIFICATION-*.md
 test_*.py
+# video build intermediates stay local — scenes/, audio/*.json, videos/*.mp4 are tracked
+tools/videos/preview/
+tools/videos/_debug.mjs
+tools/videos/audio/*.m4a

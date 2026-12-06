@@ -1,0 +1,14 @@
+{
+  "duration": 70,
+  "voice": "en-US-JennyNeural",
+  "music": { "mood": "tutorial", "volume": 0.15 },
+  "lines": [
+    { "at": 0.8,  "text": "Welcome to Huntworks. This guide shows the Plugins page — experimental connectors, in preview." },
+    { "at": 7.5,  "text": "Five connectors live here: M C P, rest a p i, large language model, the Jupyter machine learning connector, and S I E M." },
+    { "at": 16.0, "text": "Each one is a configuration only — a switch, an endpoint, and the fields it needs." },
+    { "at": 25.0, "text": "Turn the S I E M connector on and pick the vendor: Splunk, Wazuh, Elastic, Sentinel, or other." },
+    { "at": 36.0, "text": "Api keys are entered at runtime and never stored anywhere." },
+    { "at": 45.0, "text": "Live execution ships in a later release — for now this page is the preview." },
+    { "at": 60.5, "text": "That is it for plugins. Press the play button in the top bar of any page to revisit this guide." }
+  ]
+}

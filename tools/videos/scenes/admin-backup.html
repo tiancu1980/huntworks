@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>admin-backup — Backup &amp; restore</title>
+<link rel="stylesheet" href="scene.css"></head>
+<body>
+<canvas id="web" width="1920" height="1080"></canvas>
+
+<section id="intro" class="ph">
+  <div class="bigmark">H<span class="ring" id="r1"></span></div>
+  <div class="t-brand">Huntworks</div>
+  <div class="t-topic">Backup &amp; restore</div>
+  <div class="t-sub">Export your data, restore from a file, factory reset</div>
+</section>
+
+<section id="pa" class="ph">
+  <div class="win" style="width:1000px">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">Administration · Data — backup &amp; restore</span></div>
+    <div class="win-body">
+      <div class="t-sub" style="font-size:20px;margin:0 0 24px">Export downloads all app data — tenants, users, hunts, SLAs, references, settings — as one JSON file</div>
+      <span class="btn" id="bkbtn">Export data (JSON)</span>
+      <span class="badge b-active" id="bknote" style="opacity:0;margin-left:18px">huntworks-backup-2026-12-06.json</span>
+      <div class="row" style="border:0;padding:22px 0 6px"><div class="grow" style="font-size:20px;color:var(--warn)">The file includes password hashes — keep it somewhere secure</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pb" class="ph">
+  <div class="win" style="width:1000px">
+    <div class="win-body tight">
+      <div class="row"><div class="grow">Import<div class="t2">replaces the current data with a previously exported file</div></div>
+        <span class="btn ghost" style="padding:12px 26px">Choose file…</span></div>
+      <div class="row" style="border-bottom:0"><div class="grow">Reset to factory state<div class="t2">deletes all data and restores the initial setup</div></div>
+        <span class="badge b-danger">admin/admin restored</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="outro" class="ph">
+  <div class="play"><span class="tri"></span><span class="ring" id="r2"></span></div>
+  <div class="t-brand" style="font-size:48px">Data, protected</div>
+  <div class="t-sub">Admin → Backup &amp; restore. Press ▶ in the top bar of any page for this guide again.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+(function () {
+  const { web, fade, ease, seg, $, set, ring } = HW;
+  const draw = web($('web'), 29);
+
+  window.renderAtTime = function (t) {
+    draw(t);
+    set($('intro'), fade(t, 0, 1, 5.5, 6.5));
+    ring($('r1'), t, 120, 220, 2.8, 0.5);
+    set($('pa'), fade(t, 6.5, 7.5, 30, 32), 20);
+    $('bkbtn').classList.toggle('btn', t >= 12);
+    $('bknote').style.opacity = String(ease(seg(t, 14, 15.5)));
+    set($('pb'), fade(t, 32, 33, 58, 60), 20);
+    set($('outro'), ease(seg(t, 58.8, 60)), 20);
+    ring($('r2'), t, 150, 130, 2.4, 0.45, 61);
+  };
+  window.renderAtTime(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>sales-calculator — Service calculator</title>
+<link rel="stylesheet" href="scene.css"></head>
+<body>
+<canvas id="web" width="1920" height="1080"></canvas>
+
+<section id="intro" class="ph">
+  <div class="bigmark">H<span class="ring" id="r1"></span></div>
+  <div class="t-brand">Huntworks</div>
+  <div class="t-topic">Service calculator</div>
+  <div class="t-sub">Scope the program and get committed FTE hours</div>
+</section>
+
+<section id="pa" class="ph">
+  <div class="win" style="width:1240px">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">Service Calculator · Parameters</span></div>
+    <div class="win-body">
+      <div class="chips" style="margin-bottom:16px">
+        <span class="chip">Customer: DEMO</span>
+        <span class="chip sel" id="c-tier">Tier: Tier 3 — Procedural, Structured</span>
+        <span class="chip sel" id="c-band">Assets: ≤ 1500</span></div>
+      <div class="chips" style="margin-bottom:16px">
+        <span class="chip sel" id="c-freq">Frequency: Once / week</span>
+        <span class="chip sel" id="c-conc">Max concurrent hunts: ≤ 15</span>
+        <span class="chip sel" id="c-adhoc">Ad-hoc hunts: 1 / month</span></div>
+      <div class="t-sub" style="font-size:19px;margin:14px 0 0">Same pricing matrix as the Sales pitch — the SLA the delivery team plans against</div>
+    </div>
+  </div>
+</section>
+
+<section id="pb" class="ph">
+  <div class="win" style="width:1000px">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">Monthly effort</span></div>
+    <div class="win-body">
+      <div class="kpi" style="width:100%;text-align:left"><div class="v" id="eff" style="font-size:76px">0</div>
+        <div class="l" style="font-size:22px">FTE hours / month</div></div>
+      <div class="row" style="padding:14px 0"><span class="grow">Scheduled hunts</span><b>14</b></div>
+      <div class="row" style="padding:14px 0"><span class="grow">Ad-hoc hunts</span><b>4</b></div>
+      <div class="row" style="padding:14px 0"><span class="grow">Subtotal</span><b>18</b></div>
+      <div class="row" style="padding:14px 0;border-bottom:0"><span class="grow">Concurrent-hunts multiplier</span><b style="color:var(--accent)">× 3</b></div>
+    </div>
+  </div>
+  <div style="margin-top:26px"><span class="btn" id="savebtn">Save as SLA for this customer</span></div>
+</section>
+
+<section id="outro" class="ph">
+  <div class="play"><span class="tri"></span><span class="ring" id="r2"></span></div>
+  <div class="t-brand" style="font-size:48px">Scoped and priced</div>
+  <div class="t-sub">Sales → Service calculator. Press ▶ in the top bar of any page for this guide again.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+(function () {
+  const { web, fade, ease, seg, $, set, ring } = HW;
+  const draw = web($('web'), 67);
+
+  window.renderAtTime = function (t) {
+    draw(t);
+    set($('intro'), fade(t, 0, 1, 5.5, 6.5));
+    ring($('r1'), t, 120, 220, 2.8, 0.5);
+    set($('pa'), fade(t, 6.5, 7.5, 30, 32), 20);
+    $('c-tier').classList.toggle('sel', t >= 10);
+    $('c-band').classList.toggle('sel', t >= 14);
+    $('c-freq').classList.toggle('sel', t >= 18);
+    $('c-conc').classList.toggle('sel', t >= 22);
+    $('c-adhoc').classList.toggle('sel', t >= 26);
+    set($('pb'), fade(t, 32, 33, 58, 60), 20);
+    $('eff').textContent = Math.round(54 * ease(seg(t, 35, 43)));
+    set($('outro'), ease(seg(t, 58.8, 60)), 20);
+    ring($('r2'), t, 150, 130, 2.4, 0.45, 61);
+  };
+  window.renderAtTime(0);
+})();
+</script>
+</body>
+</html>

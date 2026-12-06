@@ -1,0 +1,15 @@
+{
+  "duration": 70,
+  "voice": "en-US-JennyNeural",
+  "music": { "mood": "tutorial", "volume": 0.15 },
+  "lines": [
+    { "at": 0.8,  "text": "Welcome to Huntworks. This guide shows the administrator how to manage users and roles." },
+    { "at": 7.5,  "text": "The Users and roles card lists every account with its role and tenant." },
+    { "at": 14.0, "text": "Add a new user — pick the role: admin, manager, analyst, S D M, or sales." },
+    { "at": 22.0, "text": "The password is optional. If you set one, it needs eight characters, an uppercase letter, and a special character." },
+    { "at": 32.0, "text": "Leaving the field empty keeps the account password unchanged." },
+    { "at": 40.0, "text": "Press Add user — the account appears in the table right away." },
+    { "at": 47.0, "text": "S D M and sales accounts still need customer assignments, a few scrolls down on the same page." },
+    { "at": 60.5, "text": "That is it for users and roles. Press the play button in the top bar of any page to revisit this guide." }
+  ]
+}

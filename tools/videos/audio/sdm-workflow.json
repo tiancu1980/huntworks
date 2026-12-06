@@ -1,0 +1,15 @@
+{
+  "duration": 70,
+  "voice": "en-US-JennyNeural",
+  "music": { "mood": "tutorial", "volume": 0.15 },
+  "lines": [
+    { "at": 0.8,  "text": "Welcome to Huntworks. This guide shows the S D M view — your service-delivery picture, end to end." },
+    { "at": 7.5,  "text": "Up top: K P I tiles, risk indicators, and compliance targets for the selected customer." },
+    { "at": 17.0, "text": "The T a H I T I process shows where every hunt stands: initiate, hunt, finalize." },
+    { "at": 26.0, "text": "Phase one triggers the hunt and creates the abstract; phase two defines and executes it." },
+    { "at": 35.0, "text": "Phase three documents the outcome and updates the backlog." },
+    { "at": 42.0, "text": "Below, S O C proposals — mature hunts you can propose to the S O C as detections." },
+    { "at": 50.0, "text": "The manager sends them over; a sent hunt is done for this customer." },
+    { "at": 60.5, "text": "That is it for the S D M view. Press the play button in the top bar of any page to revisit this guide." }
+  ]
+}

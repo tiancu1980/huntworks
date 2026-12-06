@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>manager-kpis — KPI dashboard</title>
+<link rel="stylesheet" href="scene.css"></head>
+<body>
+<canvas id="web" width="1920" height="1080"></canvas>
+
+<section id="intro" class="ph">
+  <div class="bigmark">H<span class="ring" id="r1"></span></div>
+  <div class="t-brand">Huntworks</div>
+  <div class="t-topic">KPI dashboard</div>
+  <div class="t-sub">Read the numbers that matter</div>
+</section>
+
+<section id="pa" class="ph">
+  <div class="sec-title">Manager Dashboard</div>
+  <div class="kpis" id="kpis">
+    <div class="kpi"><div class="v" id="k1">0</div><div class="l">Hunts (program)</div></div>
+    <div class="kpi"><div class="v" id="k2">0</div><div class="l">Finalized</div></div>
+    <div class="kpi"><div class="v" id="k3">0</div><div class="l">Refining</div></div>
+    <div class="kpi"><div class="v" id="k4">0%</div><div class="l">Completion</div></div>
+  </div>
+</section>
+
+<section id="pb" class="ph">
+  <div class="win" style="width:1240px">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">Customers · program efficiency</span></div>
+    <div class="win-body tight">
+      <div class="row" style="color:var(--muted);font-size:17px;font-weight:700">
+        <span style="width:200px">Customer</span><span style="width:430px">Level</span><span style="width:330px">Completion</span><span class="grow">Trend (6m)</span><span style="width:180px">Efficiency</span></div>
+      <div class="row"><span style="width:200px">DEMO</span>
+        <span style="width:430px;font-size:19px">Tier 3 — Procedural, Structured</span>
+        <span style="width:330px"><span style="display:inline-block;width:290px;height:12px;border-radius:99px;background:var(--surface3);vertical-align:middle"><span id="pb1" style="display:block;height:100%;width:0;border-radius:99px;background:var(--accent)"></span></span></span>
+        <span class="grow" style="color:var(--success)">▲ +12% hunts</span>
+        <span style="width:180px">82%</span></div>
+    </div>
+  </div>
+  <div class="t-sub" style="margin-top:26px">Hunts per month · hours spent · ATT&amp;CK coverage · approvals · SOC handover</div>
+</section>
+
+<section id="outro" class="ph">
+  <div class="play"><span class="tri"></span><span class="ring" id="r2"></span></div>
+  <div class="t-brand" style="font-size:48px">Numbers, at a glance</div>
+  <div class="t-sub">Manager → Dashboard. Press ▶ in the top bar of any page for this guide again.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+(function () {
+  const { web, fade, ease, seg, $, set, ring } = HW;
+  const draw = web($('web'), 37);
+
+  window.renderAtTime = function (t) {
+    draw(t);
+    set($('intro'), fade(t, 0, 1, 5.5, 6.5));
+    ring($('r1'), t, 120, 220, 2.8, 0.5);
+    set($('pa'), fade(t, 6.5, 7.5, 30, 32), 20);
+    const p = ease(seg(t, 9, 17));
+    $('k1').textContent = Math.round(57 * p);
+    $('k2').textContent = Math.round(12 * p);
+    $('k3').textContent = Math.round(6 * p);
+    $('k4').textContent = Math.round(21 * p) + '%';
+    set($('pb'), fade(t, 32, 33, 58, 60), 20);
+    $('pb1').style.width = (68 * ease(seg(t, 36, 44))) + '%';
+    set($('outro'), ease(seg(t, 58.8, 60)), 20);
+    ring($('r2'), t, 150, 130, 2.4, 0.45, 61);
+  };
+  window.renderAtTime(0);
+})();
+</script>
+</body>
+</html>

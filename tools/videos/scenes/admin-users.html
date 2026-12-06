@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>admin-users — Users &amp; roles</title>
+<link rel="stylesheet" href="scene.css"></head>
+<body>
+<canvas id="web" width="1920" height="1080"></canvas>
+
+<section id="intro" class="ph">
+  <div class="bigmark">H<span class="ring" id="r1"></span></div>
+  <div class="t-brand">Huntworks</div>
+  <div class="t-topic">Users &amp; roles</div>
+  <div class="t-sub">Create accounts, assign roles, set passwords</div>
+</section>
+
+<section id="pa" class="ph">
+  <div class="win" style="width:1150px">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">Administration · Users &amp; roles</span></div>
+    <div class="win-body tight">
+      <div class="row" style="color:var(--muted);font-size:17px;font-weight:700">
+        <span style="width:340px">Name</span><span style="width:230px">Role</span><span class="grow">Tenant</span><span></span></div>
+      <div class="row"><span style="width:340px">admin</span><span class="badge b-active" style="width:230px;text-align:center">admin</span><span class="grow">All customers</span></div>
+      <div class="row" id="newrow" style="opacity:0"><span style="width:340px" id="uname"></span>
+        <span style="width:230px;text-align:center;color:var(--muted)" id="urole">analyst</span>
+        <span class="grow" id="uten">DEMO</span><span class="badge b-done" id="ubadge" style="opacity:0">added</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="pb" class="ph">
+  <div class="sec-title">Add the account — password is optional</div>
+  <div class="win" style="width:980px">
+    <div class="win-body">
+      <div class="fld" style="margin-bottom:14px"><label>New user</label><div class="chips">
+        <span class="chip">admin</span><span class="chip">manager</span><span class="chip sel" id="rolechip">analyst</span><span class="chip">sdm</span><span class="chip">sales</span></div></div>
+      <div class="fld" style="margin-bottom:14px"><label>Password (optional)</label><div class="box" id="pw"></div></div>
+      <div class="t-sub" style="font-size:19px;margin:0 0 22px">8+ chars, 1 uppercase, 1 special — leaving it empty keeps the account password unchanged</div>
+      <span class="btn" id="setpw">Add user</span>
+      <span class="badge b-done" id="pwnote" style="opacity:0;margin-left:18px">User m.popescu added (password set)</span>
+    </div>
+  </div>
+</section>
+
+<section id="outro" class="ph">
+  <div class="play"><span class="tri"></span><span class="ring" id="r2"></span></div>
+  <div class="t-brand" style="font-size:48px">Roles set, team ready</div>
+  <div class="t-sub">Admin → Users &amp; roles. Press ▶ in the top bar of any page for this guide again.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+(function () {
+  const { web, fade, ease, seg, $, set, ring } = HW;
+  const draw = web($('web'), 7);
+  const PW = '••••••••••••', NAME = 'm.popescu';
+  const typed = (el, txt, t, a, b) => {
+    el.textContent = txt.slice(0, Math.round(txt.length * ease(seg(t, a, b))));
+  };
+
+  window.renderAtTime = function (t) {
+    draw(t);
+    set($('intro'), fade(t, 0, 1, 5.5, 6.5));
+    ring($('r1'), t, 120, 220, 2.8, 0.5);
+    set($('pa'), fade(t, 6.5, 7.5, 28, 30), 20);
+    $('newrow').style.opacity = String(ease(seg(t, 12, 13.5)));
+    typed($('uname'), NAME, t, 12, 16);
+    $('ubadge').style.opacity = String(ease(seg(t, 17, 18)));
+    set($('pb'), fade(t, 30, 31, 58, 60), 20);
+    typed($('pw'), PW, t, 36, 42);
+    $('pw').classList.toggle('typed', t >= 36 && t < 46);
+    $('setpw').classList.toggle('btn', t >= 46);
+    $('pwnote').style.opacity = String(ease(seg(t, 47, 48.5)));
+    set($('outro'), ease(seg(t, 58.8, 60)), 20);
+    ring($('r2'), t, 150, 130, 2.4, 0.45, 61);
+  };
+  window.renderAtTime(0);
+})();
+</script>
+</body>
+</html>

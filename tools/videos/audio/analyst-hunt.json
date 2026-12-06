@@ -1,0 +1,16 @@
+{
+  "duration": 75,
+  "voice": "en-US-JennyNeural",
+  "music": { "mood": "tutorial", "volume": 0.15 },
+  "lines": [
+    { "at": 0.8,  "text": "Welcome to Huntworks. This guide shows analysts how to create a new threat hunt." },
+    { "at": 7.5,  "text": "Open New Hunt from the navigation. Every hunt starts with one clear question." },
+    { "at": 13.5, "text": "Pick the customer, and give the hunt a short, specific subject." },
+    { "at": 18.2, "text": "Map it to a kill-chain stage, and attach a MITRE ATT and CK reference if you have one." },
+    { "at": 23.0, "text": "Then write the hunting hypothesis. What you suspect, and where you expect to find it." },
+    { "at": 30.5, "text": "Submit, and the hunt lands in the backlog, queued for the team." },
+    { "at": 44.5, "text": "A senior analyst picks it up, and the status moves to active." },
+    { "at": 53.0, "text": "Run the analysis, record the findings, and close the hunt when it is complete." },
+    { "at": 64.5, "text": "That is it. Need a refresher? Press the play button in the top bar of any page." }
+  ]
+}

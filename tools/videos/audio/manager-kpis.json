@@ -1,0 +1,14 @@
+{
+  "duration": 70,
+  "voice": "en-US-JennyNeural",
+  "music": { "mood": "tutorial", "volume": 0.15 },
+  "lines": [
+    { "at": 0.8,  "text": "Welcome to Huntworks. This guide shows the manager dashboard — the numbers that matter." },
+    { "at": 7.5,  "text": "The tiles up top count the whole program: hunts, finalized, refining, and completion rate." },
+    { "at": 16.0, "text": "Below them, the customers table shows each customer's tier, completion, trend, and efficiency." },
+    { "at": 26.0, "text": "Level here is the service level agreement tier — Tier three, procedural and structured, for example." },
+    { "at": 34.0, "text": "Scroll further and you find hunts per month, hours spent, attack coverage, approvals, and S O C handover." },
+    { "at": 46.0, "text": "Everything is scoped — pick one customer or see the whole portfolio." },
+    { "at": 60.5, "text": "That is it for the dashboard. Press the play button in the top bar of any page to revisit this guide." }
+  ]
+}

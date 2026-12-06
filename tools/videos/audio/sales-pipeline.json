@@ -1,0 +1,15 @@
+{
+  "duration": 70,
+  "voice": "en-US-JennyNeural",
+  "music": { "mood": "tutorial", "volume": 0.15 },
+  "lines": [
+    { "at": 0.8,  "text": "Welcome to Huntworks. This guide shows the sales pitch page — package the offer, project the outcomes." },
+    { "at": 7.5,  "text": "Packaging uses the same pricing matrix as the service calculator: tier, frequency, assets, concurrency." },
+    { "at": 17.0, "text": "Pick a tier and the K P I tiles answer instantly: planned runs per month, hunts per year, committed hours." },
+    { "at": 28.0, "text": "The delivery forecast projects twelve months — typical and top-decile incidents, Monte Carlo over the hunt library." },
+    { "at": 40.0, "text": "The tier promise spells out what the customer can expect at that level." },
+    { "at": 48.0, "text": "And the sample hunts table shows real hunt types from the library." },
+    { "at": 54.0, "text": "Export the whole pitch as P D F, spreadsheet, or image." },
+    { "at": 60.5, "text": "That is it for the sales pitch. Press the play button in the top bar of any page to revisit this guide." }
+  ]
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>admin-plugins — Plugins</title>
+<link rel="stylesheet" href="scene.css"></head>
+<body>
+<canvas id="web" width="1920" height="1080"></canvas>
+
+<section id="intro" class="ph">
+  <div class="bigmark">H<span class="ring" id="r1"></span></div>
+  <div class="t-brand">Huntworks</div>
+  <div class="t-topic">Plugins</div>
+  <div class="t-sub">Experimental connectors — preview</div>
+</section>
+
+<section id="pa" class="ph">
+  <div class="win" style="width:1150px">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">Plugins · Connectors — experimental</span></div>
+    <div class="win-body tight">
+      <div class="row"><div class="grow">MCP Connector<div class="t2">endpoint URL</div></div>
+        <span class="badge" style="color:var(--muted)">off</span><div class="tog"><div class="knob"></div></div></div>
+      <div class="row"><div class="grow">REST API<div class="t2">API base URL</div></div>
+        <span class="badge" style="color:var(--muted)">off</span><div class="tog"><div class="knob"></div></div></div>
+      <div class="row"><div class="grow">LLM Connector<div class="t2">provider · model · base URL</div></div>
+        <span class="badge" style="color:var(--muted)">off</span><div class="tog"><div class="knob"></div></div></div>
+      <div class="row"><div class="grow">ML Connector (Jupyter)<div class="t2">notebook / hub URL</div></div>
+        <span class="badge" style="color:var(--muted)">off</span><div class="tog"><div class="knob"></div></div></div>
+      <div class="row" id="siemrow"><div class="grow">SIEM Connector<div class="t2">vendor · SIEM URL</div></div>
+        <span class="badge" id="siemstate" style="color:var(--muted)">off</span><div class="tog" id="siemtog"><div class="knob"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pb" class="ph">
+  <div class="win" style="width:1000px">
+    <div class="win-body">
+      <div class="fld" style="margin-bottom:14px"><label>SIEM vendor</label><div class="chips">
+        <span class="chip" id="v1">splunk</span><span class="chip">wazuh</span><span class="chip">elastic</span><span class="chip">sentinel</span></div></div>
+      <div class="row" style="border:0;padding:6px 0"><div class="grow" style="font-size:20px">API keys are entered at runtime and never stored</div></div>
+      <div class="row" style="border:0;padding:6px 0"><div class="grow" style="font-size:20px;color:var(--muted)">Live execution ships in a later release — configuration only for now</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="outro" class="ph">
+  <div class="play"><span class="tri"></span><span class="ring" id="r2"></span></div>
+  <div class="t-brand" style="font-size:48px">Connectors configured</div>
+  <div class="t-sub">Admin → Plugins. Press ▶ in the top bar of any page for this guide again.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+(function () {
+  const { web, fade, ease, seg, $, set, ring } = HW;
+  const draw = web($('web'), 23);
+
+  window.renderAtTime = function (t) {
+    draw(t);
+    set($('intro'), fade(t, 0, 1, 5.5, 6.5));
+    ring($('r1'), t, 120, 220, 2.8, 0.5);
+    set($('pa'), fade(t, 6.5, 7.5, 34, 36), 20);
+    const on = t >= 18;
+    $('siemtog').classList.toggle('on', on);
+    const st = $('siemstate');
+    st.textContent = t >= 24 ? 'on — add the configuration to make it ready' : on ? 'enabled' : 'off';
+    st.style.color = on ? 'var(--accent)' : 'var(--muted)';
+    set($('pb'), fade(t, 36, 37, 58, 60), 20);
+    $('v1').classList.toggle('sel', t >= 42);
+    set($('outro'), ease(seg(t, 58.8, 60)), 20);
+    ring($('r2'), t, 150, 130, 2.4, 0.45, 61);
+  };
+  window.renderAtTime(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>analyst-hunt — Creating a hunt</title>
+<style>
+  :root {
+    --bg:#0a0e14; --surface:#111722; --surface2:#1a2330; --surface3:#212c3d;
+    --border:#243040; --border-strong:#32415a; --text:#e6ebf2; --muted:#96a0b0;
+    --accent:#38bdf8; --on-accent:#06121c; --success:#34d399; --warn:#f5b544; --danger:#f87171;
+    --radius:12px; --radius-sm:8px;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1920px; height:1080px; overflow:hidden; background:var(--bg);
+    color:var(--text); font-family:'Inter','Segoe UI',system-ui,sans-serif; }
+  #web { position:fixed; inset:0; }
+  .ph { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; opacity:0; }
+
+  /* intro */
+  #intro .mark { width:120px; height:120px; border-radius:28px; background:var(--accent);
+    color:var(--on-accent); display:grid; place-items:center; font-size:64px; font-weight:800;
+    position:relative; }
+  #intro .ring { position:absolute; left:50%; top:50%; border:2px solid var(--accent);
+    border-radius:50%; transform:translate(-50%,-50%); }
+  #intro h1 { font-size:88px; font-weight:800; letter-spacing:-2px; margin-top:44px; }
+  #intro h2 { font-size:40px; font-weight:600; color:var(--accent); margin-top:10px; }
+  #intro p { font-size:26px; color:var(--muted); margin-top:16px; }
+
+  /* window frame */
+  .win { width:1180px; background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; box-shadow:0 24px 80px rgba(0,0,0,.5); overflow:hidden; }
+  .win-bar { display:flex; align-items:center; gap:10px; padding:18px 24px;
+    background:var(--surface2); border-bottom:1px solid var(--border); }
+  .win-bar .dot { width:14px; height:14px; border-radius:50%; background:var(--border-strong); }
+  .win-bar .title { margin-left:14px; font-size:22px; font-weight:600; }
+  .win-body { padding:34px 44px; }
+
+  /* form fields */
+  .fld { margin-bottom:24px; }
+  .fld label { display:block; font-size:17px; color:var(--muted); margin-bottom:8px; font-weight:600; }
+  .fld .box { background:var(--surface2); border:1.5px solid var(--border); border-radius:var(--radius-sm);
+    padding:16px 18px; font-size:23px; min-height:58px; }
+  .fld .box.typed { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .fld .box.done { border-color:var(--border-strong); box-shadow:none; }
+  .caret { color:var(--accent); font-weight:700; }
+  .chips { display:flex; gap:12px; }
+  .chip { padding:12px 22px; border-radius:999px; background:var(--surface2); border:1.5px solid var(--border);
+    font-size:20px; color:var(--muted); }
+  .chip.sel { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:700; }
+  .submit { margin-top:8px; display:inline-block; padding:16px 40px; border-radius:var(--radius-sm);
+    background:var(--accent); color:var(--on-accent); font-size:22px; font-weight:700; }
+
+  /* backlog */
+  .row { display:flex; align-items:center; gap:18px; padding:20px 24px; border-bottom:1px solid var(--border);
+    font-size:22px; }
+  .row:last-child { border-bottom:0; }
+  .row .grow { flex:1; }
+  .row .t2 { font-size:17px; color:var(--muted); }
+  .badge { padding:7px 16px; border-radius:999px; font-size:16px; font-weight:700; }
+  .b-done { background:color-mix(in srgb, var(--success) 18%, transparent); color:var(--success); }
+  .b-active { background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); }
+  .b-queued { background:color-mix(in srgb, var(--warn) 18%, transparent); color:var(--warn); }
+  .row.new { background:color-mix(in srgb, var(--accent) 7%, transparent); }
+
+  /* flow */
+  .flow-title { font-size:34px; font-weight:700; margin-bottom:56px; }
+  .pills { display:flex; align-items:center; gap:36px; }
+  .pill { padding:26px 52px; border-radius:16px; font-size:28px; font-weight:700;
+    background:var(--surface2); border:2px solid var(--border); color:var(--muted); }
+  .pill.on { color:var(--text); }
+  .arrow { font-size:40px; color:var(--border-strong); }
+  .bar { width:900px; height:14px; border-radius:999px; background:var(--surface2);
+    border:1px solid var(--border); margin-top:64px; overflow:hidden; }
+  .bar .fill { height:100%; width:0; background:var(--accent); }
+  .bar-lbl { margin-top:18px; font-size:20px; color:var(--muted); }
+
+  /* outro */
+  #outro .play { width:150px; height:150px; border-radius:50%; background:var(--accent);
+    display:grid; place-items:center; position:relative; }
+  #outro .play .tri { width:0; height:0; border-left:52px solid var(--on-accent);
+    border-top:32px solid transparent; border-bottom:32px solid transparent; margin-left:12px; }
+  #outro h1 { font-size:56px; font-weight:800; margin-top:48px; }
+  #outro p { font-size:28px; color:var(--muted); margin-top:14px; }
+</style>
+</head>
+<body>
+<canvas id="web" width="1920" height="1080"></canvas>
+
+<section id="intro" class="ph">
+  <div class="mark">H<span class="ring" id="ring1"></span><span class="ring" id="ring2"></span></div>
+  <h1>Huntworks</h1>
+  <h2>Creating a hunt</h2>
+  <p>Turn a hypothesis into a runnable hunt</p>
+</section>
+
+<section id="form" class="ph">
+  <div class="win" id="formWin">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">New Threat Hunt</span></div>
+    <div class="win-body">
+      <div class="fld"><label>Customer</label><div class="box" id="f-cust"></div></div>
+      <div class="fld"><label>Subject</label><div class="box" id="f-subj"></div></div>
+      <div class="fld"><label>L1 Kill chain</label>
+        <div class="chips" id="f-chain">
+          <span class="chip" data-i="0">Initial Access</span><span class="chip" data-i="1">Execution</span>
+          <span class="chip" data-i="2">Persistence</span><span class="chip" data-i="3">Lateral Movement</span>
+          <span class="chip" data-i="4">Exfiltration</span>
+        </div></div>
+      <div class="fld"><label>Hunting hypothesis</label><div class="box" id="f-hyp"></div></div>
+      <div class="fld"><div class="submit" id="f-submit">Submit hunt</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="backlog" class="ph">
+  <div class="win" id="backWin">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">Backlog · ACME</span></div>
+    <div class="win-body" style="padding:10px 0">
+      <div class="row"><div class="grow">Anomalous logon spikes — finance subnet<div class="t2">L1 · Initial Access</div></div>
+        <span class="badge b-done">Done</span></div>
+      <div class="row"><div class="grow">PowerShell download cradle on WS-042<div class="t2">L1 · Execution</div></div>
+        <span class="badge b-active">Active</span></div>
+      <div class="row new" id="rowNew" style="opacity:0"><div class="grow">Suspicious RDP brute-force from external IPs
+        <div class="t2">L1 · Initial Access · added just now</div></div>
+        <span class="badge b-queued">Queued</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="flow" class="ph">
+  <div class="flow-title">From queue to close-out</div>
+  <div class="pills">
+    <div class="pill" id="p1">Queued</div><div class="arrow">→</div>
+    <div class="pill" id="p2">Active</div><div class="arrow">→</div>
+    <div class="pill" id="p3">Complete</div>
+  </div>
+  <div class="bar"><div class="fill" id="barFill"></div></div>
+  <div class="bar-lbl" id="barLbl">hunt progress</div>
+</section>
+
+<section id="outro" class="ph">
+  <div class="play" id="playBtn"><span class="tri"></span><span class="ring" id="oring"
+    style="position:absolute;left:50%;top:50%;border:2px solid var(--accent);border-radius:50%;transform:translate(-50%,-50%)"></span></div>
+  <h1>That's a hunt</h1>
+  <p>Need a refresher? Press ▶ in the top bar of any page.</p>
+</section>
+
+<script>
+(function () {
+  const W = 1920, H = 1080;
+  const cv = document.getElementById('web'), cx = cv.getContext('2d');
+
+  // deterministic PRNG
+  let seed = 42;
+  function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+  const N = 26, nodes = [];
+  for (let i = 0; i < N; i++) nodes.push({ x: rnd() * W, y: rnd() * H, vx: (rnd() - .5) * 26, vy: (rnd() - .5) * 26 });
+
+  function drawWeb(t) {
+    cx.clearRect(0, 0, W, H);
+    const px = nodes.map(n => [(((n.x + n.vx * t) % W) + W) % W, (((n.y + n.vy * t) % H) + H) % H]);
+    cx.lineWidth = 1;
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+      const dx = px[i][0] - px[j][0], dy = px[i][1] - px[j][1], d = Math.hypot(dx, dy);
+      if (d < 260) { cx.strokeStyle = 'rgba(56,189,248,' + (0.16 * (1 - d / 260)).toFixed(3) + ')';
+        cx.beginPath(); cx.moveTo(px[i][0], px[i][1]); cx.lineTo(px[j][0], px[j][1]); cx.stroke(); }
+    }
+    for (const [x, y] of px) { cx.fillStyle = 'rgba(56,189,248,.5)';
+      cx.beginPath(); cx.arc(x, y, 3, 0, 7); cx.fill(); }
+  }
+
+  const c01 = x => Math.max(0, Math.min(1, x));
+  const ease = x => { x = c01(x); return 1 - Math.pow(1 - x, 3); };
+  const seg = (t, a, b) => c01((t - a) / (b - a));
+  function type(t, start, cps, text) { return text.slice(0, Math.max(0, Math.floor((t - start) * cps))); }
+
+  const set = (el, o, dy) => { el.style.opacity = o; el.style.transform = 'translateY(' + ((1 - o) * (dy || 26)) + 'px)'; };
+  const $ = id => document.getElementById(id);
+
+  const CUST = 'ACME Corp', SUBJ = 'Suspicious RDP brute-force from external IPs';
+  const HYP = 'We suspect credential stuffing against VPN accounts from a small set of hosting-provider ranges.';
+
+  window.renderAtTime = function (t) {
+    drawWeb(t);
+
+    // intro 0–7
+    set($('intro'), ease(seg(t, 0, 1)) * (1 - ease(seg(t, 6, 7))));
+    [[ $('ring1'), 0 ], [ $('ring2'), 1.4 ]].forEach(([r, off]) => {
+      const p = (((t + off) % 2.8) / 2.8);
+      r.style.width = r.style.height = (120 + p * 220) + 'px';
+      r.style.opacity = String(0.5 * (1 - p));
+    });
+
+    // form 7–30
+    set($('form'), ease(seg(t, 7, 8)) * (1 - ease(seg(t, 29, 30))), 30);
+    const cust = type(t, 11, 14, CUST), subj = type(t, 14.5, 20, SUBJ), hyp = type(t, 23, 22, HYP);
+    fill($('f-cust'), cust, t, 11, 12.5);
+    fill($('f-subj'), subj, t, 14.5, 18);
+    fill($('f-hyp'), hyp, t, 23, 28);
+    document.querySelectorAll('#f-chain .chip').forEach(ch => {
+      const on = t > 18 + (+ch.dataset.i) * 0.001 && +ch.dataset.i === 0 && t > 18;
+      ch.classList.toggle('sel', t >= 18.5 && +ch.dataset.i === 0);
+    });
+    const sb = $('f-submit');
+    sb.style.opacity = String(ease(seg(t, 28.2, 28.8)));
+    sb.style.transform = 'scale(' + (t > 29 ? 0.96 : 1) + ')';
+
+    // backlog 30–44
+    set($('backlog'), ease(seg(t, 30, 31)) * (1 - ease(seg(t, 43, 44))), 30);
+    $('rowNew').style.opacity = String(ease(seg(t, 32, 33.2)));
+    $('rowNew').style.transform = 'translateX(' + ((1 - ease(seg(t, 32, 33.2))) * 60) + 'px)';
+
+    // flow 44–64
+    set($('flow'), ease(seg(t, 44, 45)) * (1 - ease(seg(t, 62.5, 63.5))), 24);
+    pill($('p1'), t, 46, '#f5b544'); pill($('p2'), t, 53, '#38bdf8'); pill($('p3'), t, 60, '#34d399');
+    $('barFill').style.width = (ease(seg(t, 45, 62)) * 100) + '%';
+    $('barLbl').textContent = t < 53 ? 'hunt progress · queued' : t < 60 ? 'hunt progress · active' : 'hunt progress · complete';
+
+    // outro 63.5–75
+    set($('outro'), ease(seg(t, 63.5, 64.7)), 20);
+    const op = (Math.max(0, t - 63.5) % 2.4) / 2.4;
+    $('oring').style.width = $('oring').style.height = (150 + op * 130) + 'px';
+    $('oring').style.opacity = String(t > 64 ? 0.45 * (1 - op) : 0);
+  };
+
+  function fill(el, txt, t, start, end) {
+    if (!txt) { el.textContent = ''; el.className = el.className.replace(/ ?(typed|done)/g, ''); return; }
+    el.innerHTML = esc(txt) + (t < end ? '<span class="caret">▍</span>' : '');
+    el.className = 'box ' + (t < end ? 'typed' : 'done');
+  }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function pill(el, t, at, col) {
+    const on = t >= at;
+    el.classList.toggle('on', on);
+    el.style.borderColor = on ? col : 'var(--border)';
+    el.style.boxShadow = on ? '0 0 24px color-mix(in srgb, ' + col + ' 30%, transparent)' : 'none';
+    el.style.color = on ? col : 'var(--muted)';
+    el.style.transform = 'scale(' + (on ? 1 + 0.04 * Math.max(0, 1 - (t - at) * 2) : 1) + ')';
+  }
+
+  window.renderAtTime(0);
+})();
+</script>
+</body>
+</html>

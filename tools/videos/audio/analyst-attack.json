@@ -1,0 +1,15 @@
+{
+  "duration": 70,
+  "voice": "en-US-JennyNeural",
+  "music": { "mood": "tutorial", "volume": 0.15 },
+  "lines": [
+    { "at": 0.8,  "text": "Welcome to Huntworks. This guide shows the attack mapping page — M I T R E attack over the cyber kill chain." },
+    { "at": 7.5,  "text": "Seven stages, from reconnaissance to actions on objectives." },
+    { "at": 14.0, "text": "Each stage lists the attack tactics that run in it, with your hunt count for the selected range." },
+    { "at": 24.0, "text": "Stage one: reconnaissance. Stage two: weaponization. Delivery, then exploitation." },
+    { "at": 34.0, "text": "Installation brings persistence and privilege escalation; then command and control." },
+    { "at": 43.0, "text": "And actions on objectives — discovery through impact." },
+    { "at": 50.0, "text": "Defense evasion is cross-cutting — it operates in every stage." },
+    { "at": 60.5, "text": "That is it for attack mapping. Press the play button in the top bar of any page to revisit this guide." }
+  ]
+}

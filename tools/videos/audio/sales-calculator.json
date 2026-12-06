@@ -1,0 +1,15 @@
+{
+  "duration": 70,
+  "voice": "en-US-JennyNeural",
+  "music": { "mood": "tutorial", "volume": 0.15 },
+  "lines": [
+    { "at": 0.8,  "text": "Welcome to Huntworks. This guide shows the service calculator — scope a program, get committed hours." },
+    { "at": 7.5,  "text": "Six parameters: customer, tier, number of assets, hunt frequency, concurrency, and ad-hoc hunts." },
+    { "at": 16.0, "text": "Choose Tier three, procedural and structured, up to fifteen hundred assets." },
+    { "at": 24.0, "text": "Weekly hunts, fifteen concurrent, one ad-hoc hunt a month." },
+    { "at": 32.0, "text": "The monthly effort card answers instantly: scheduled hunts, ad-hoc hunts, subtotal, and the concurrency multiplier." },
+    { "at": 43.0, "text": "For this package: eighteen runs times three — fifty-four full-time-equivalent hours a month." },
+    { "at": 50.0, "text": "When the numbers feel right, save it as the service level agreement for this customer." },
+    { "at": 60.5, "text": "That is it for the calculator. Press the play button in the top bar of any page to revisit this guide." }
+  ]
+}

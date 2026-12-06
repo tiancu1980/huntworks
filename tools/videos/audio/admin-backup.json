@@ -1,0 +1,14 @@
+{
+  "duration": 70,
+  "voice": "en-US-JennyNeural",
+  "music": { "mood": "tutorial", "volume": 0.15 },
+  "lines": [
+    { "at": 0.8,  "text": "Welcome to Huntworks. This guide covers backup and restore in the administration data card." },
+    { "at": 7.5,  "text": "Export data downloads everything — tenants, users, hunts, service levels, references, settings — as one json file." },
+    { "at": 17.0, "text": "One warning: the file includes password hashes, so keep it somewhere secure." },
+    { "at": 26.0, "text": "Restore works the same way — import replaces the current data with a previously exported file." },
+    { "at": 38.0, "text": "And if you ever need a clean slate, reset to factory state restores the initial setup." },
+    { "at": 48.0, "text": "Export first, then reset — that is all the protection you need." },
+    { "at": 60.5, "text": "That is it for backup and restore. Press the play button in the top bar of any page to revisit this guide." }
+  ]
+}

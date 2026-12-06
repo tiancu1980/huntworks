@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>analyst-backlog — Backlog &amp; next session</title>
+<link rel="stylesheet" href="scene.css"></head>
+<body>
+<canvas id="web" width="1920" height="1080"></canvas>
+
+<section id="intro" class="ph">
+  <div class="bigmark">H<span class="ring" id="r1"></span></div>
+  <div class="t-brand">Huntworks</div>
+  <div class="t-topic">Backlog &amp; next session</div>
+  <div class="t-sub">Pull hunts into the next hunting session</div>
+</section>
+
+<section id="pa" class="ph">
+  <div class="win" style="width:1240px">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">Threat Hunt Backlog · DEMO</span></div>
+    <div class="win-body tight" style="display:flex">
+      <div style="flex:1.2;border-right:1px solid var(--border)">
+        <div class="row" style="padding:14px 24px"><b style="font-size:19px">Backlog</b>
+          <span class="badge b-active" style="margin-left:12px">57</span>
+          <span class="grow"></span>
+          <span class="chip sel" style="padding:6px 16px;font-size:14px">All</span>
+          <span class="chip" style="padding:6px 16px;font-size:14px">New</span>
+          <span class="chip" style="padding:6px 16px;font-size:14px">Proposal</span></div>
+        <div class="row" id="b1"><span class="badge b-active" style="font-size:13px">new</span>
+          <div class="grow" style="font-size:18px">CC-RDP-01 · RDP connections to External IP<div class="t2">Command &amp; Control → CC-RDP · never run</div></div></div>
+        <div class="row" id="b2"><span class="badge b-active" style="font-size:13px">new</span>
+          <div class="grow" style="font-size:18px">DE-SCR-01 · Excel spawning CMD<div class="t2">Delivery → DE-SCR · never run</div></div></div>
+        <div class="row" id="b3" style="border-bottom:0"><span class="badge b-active" style="font-size:13px">new</span>
+          <div class="grow" style="font-size:18px">IN-DEF-01 · PS Encoded Commands<div class="t2">Installation → IN-DEF · never run</div></div></div>
+      </div>
+      <div style="flex:1">
+        <div class="row" style="padding:14px 24px"><b style="font-size:19px">Next Session</b>
+          <span class="badge b-queued" id="nsc" style="margin-left:12px;opacity:0">3</span></div>
+        <div class="row" id="s1" style="opacity:0"><div class="grow" style="font-size:18px">CC-RDP-01<div class="t2">scheduled</div></div></div>
+        <div class="row" id="s2" style="opacity:0"><div class="grow" style="font-size:18px">DE-SCR-01<div class="t2">scheduled</div></div></div>
+        <div class="row" id="s3" style="opacity:0;border-bottom:0"><div class="grow" style="font-size:18px">IN-DEF-01<div class="t2">scheduled</div></div></div>
+        <div class="row" id="sempty" style="opacity:1;border-bottom:0"><div class="grow t2" style="font-size:16px">Empty — shuffle hunts from the backlog</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pb" class="ph">
+  <div class="win" style="width:1050px">
+    <div class="win-body" style="display:flex;align-items:center;gap:20px">
+      <span class="badge" style="font-size:20px;padding:12px 20px">3</span>
+      <span class="btn" id="shufbtn">Shuffle to next session</span>
+      <span class="grow" style="font-size:19px;color:var(--muted)">never-run hunts first, then the oldest last run</span>
+    </div>
+  </div>
+  <div class="t-sub" style="margin-top:26px">Send all · Clear session · approve &amp; initialize from here</div>
+</section>
+
+<section id="outro" class="ph">
+  <div class="play"><span class="tri"></span><span class="ring" id="r2"></span></div>
+  <div class="t-brand" style="font-size:48px">Session ready</div>
+  <div class="t-sub">Analyst → Backlog. Press ▶ in the top bar of any page for this guide again.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+(function () {
+  const { web, fade, ease, seg, $, set, ring } = HW;
+  const draw = web($('web'), 43);
+
+  window.renderAtTime = function (t) {
+    draw(t);
+    set($('intro'), fade(t, 0, 1, 5.5, 6.5));
+    ring($('r1'), t, 120, 220, 2.8, 0.5);
+    set($('pa'), fade(t, 6.5, 7.5, 40, 42), 20);
+    const moved = [ease(seg(t, 44, 45)), ease(seg(t, 46, 47)), ease(seg(t, 48, 49))];
+    ['s1','s2','s3'].forEach((id, i) => { $(id).style.opacity = String(moved[i]); });
+    ['b1','b2','b3'].forEach((id, i) => { $(id).style.opacity = String(1 - moved[i] * 0.7); });
+    $('nsc').style.opacity = String(ease(seg(t, 44, 45)));
+    $('sempty').style.opacity = String(1 - ease(seg(t, 44, 45)));
+    set($('pb'), fade(t, 42, 43, 58, 60), 20);
+    set($('outro'), ease(seg(t, 58.8, 60)), 20);
+    ring($('r2'), t, 150, 130, 2.4, 0.45, 61);
+  };
+  window.renderAtTime(0);
+})();
+</script>
+</body>
+</html>

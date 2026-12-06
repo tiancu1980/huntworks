@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>analyst-attack — Kill chain map</title>
+<link rel="stylesheet" href="scene.css"></head>
+<body>
+<canvas id="web" width="1920" height="1080"></canvas>
+
+<section id="intro" class="ph">
+  <div class="bigmark">H<span class="ring" id="r1"></span></div>
+  <div class="t-brand">Huntworks</div>
+  <div class="t-topic">Kill chain map</div>
+  <div class="t-sub">MITRE ATT&amp;CK tactics per kill chain stage</div>
+</section>
+
+<section id="pa" class="ph">
+  <div class="sec-title">MITRE ATT&amp;CK · Cyber Kill Chain</div>
+  <div class="cols" id="grid" style="gap:16px">
+    <div class="col" style="width:280px"><h3>Stage 1 · Reconnaissance</h3>
+      <div class="card hot">Reconnaissance<span class="badge" style="float:right">7</span><div class="t2">gather intel on the target</div></div></div>
+    <div class="col" style="width:280px"><h3>Stage 2 · Weaponization</h3>
+      <div class="card">Resource Development<span class="badge" style="float:right">4</span><div class="t2">exploit paired with payload</div></div></div>
+    <div class="col" style="width:280px"><h3>Stage 3 · Delivery</h3>
+      <div class="card">Initial Access<span class="badge" style="float:right">9</span><div class="t2">email, web, removable media</div></div></div>
+    <div class="col" style="width:280px"><h3>Stage 4 · Exploitation</h3>
+      <div class="card">Execution<span class="badge" style="float:right">12</span><div class="t2">the payload triggers</div></div></div>
+  </div>
+</section>
+
+<section id="pb" class="ph">
+  <div class="cols" style="gap:16px;margin-bottom:26px">
+    <div class="col" style="width:280px"><h3>Stage 5 · Installation</h3>
+      <div class="card">Persistence · Priv. Escalation<span class="badge" style="float:right">18</span></div></div>
+    <div class="col" style="width:280px"><h3>Stage 6 · Command &amp; Control</h3>
+      <div class="card">Command and Control<span class="badge" style="float:right">6</span></div></div>
+    <div class="col" style="width:280px"><h3>Stage 7 · Actions on Objectives</h3>
+      <div class="card">Discovery → Impact<span class="badge" style="float:right">15</span></div></div>
+  </div>
+  <div class="win" style="width:1050px">
+    <div class="win-body" style="display:flex;align-items:center;gap:22px">
+      <span class="chip sel">Defense Evasion</span>
+      <span style="font-size:21px">cross-cutting — active in every stage</span>
+      <span class="grow"></span>
+      <span class="badge b-active">12/14 tactics · 57 hunts</span>
+    </div>
+  </div>
+</section>
+
+<section id="outro" class="ph">
+  <div class="play"><span class="tri"></span><span class="ring" id="r2"></span></div>
+  <div class="t-brand" style="font-size:48px">Coverage in sight</div>
+  <div class="t-sub">Analyst → Attack mapping. Press ▶ in the top bar of any page for this guide again.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+(function () {
+  const { web, fade, ease, seg, $, set, ring } = HW;
+  const draw = web($('web'), 47);
+
+  window.renderAtTime = function (t) {
+    draw(t);
+    set($('intro'), fade(t, 0, 1, 5.5, 6.5));
+    ring($('r1'), t, 120, 220, 2.8, 0.5);
+    set($('pa'), fade(t, 6.5, 7.5, 30, 32), 20);
+    set($('pb'), fade(t, 32, 33, 58, 60), 20);
+    set($('outro'), ease(seg(t, 58.8, 60)), 20);
+    ring($('r2'), t, 150, 130, 2.4, 0.45, 61);
+  };
+  window.renderAtTime(0);
+})();
+</script>
+</body>
+</html>

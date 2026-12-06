@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>sdm-references — References</title>
+<link rel="stylesheet" href="scene.css"></head>
+<body>
+<canvas id="web" width="1920" height="1080"></canvas>
+
+<section id="intro" class="ph">
+  <div class="bigmark">H<span class="ring" id="r1"></span></div>
+  <div class="t-brand">Huntworks</div>
+  <div class="t-topic">References</div>
+  <div class="t-sub">Data sources, scope, techniques and the ML portfolio</div>
+</section>
+
+<section id="pa" class="ph">
+  <div class="cols" style="gap:16px">
+    <div class="col" style="width:280px"><h3>Data Sources</h3>
+      <div class="card">Windows events<div class="t2">where we collect hunting data from</div></div>
+      <div class="card" style="opacity:.6">NetFlow<div class="t2">built-in + custom</div></div></div>
+    <div class="col" style="width:280px"><h3>Scope</h3>
+      <div class="card">Endpoints<div class="t2">who and what the hunt covers</div></div>
+      <div class="card" style="opacity:.6">Identity · Cloud<div class="t2">per hunt selection</div></div></div>
+    <div class="col" style="width:280px"><h3>Analysis Techniques</h3>
+      <div class="card">Timeline analysis<div class="t2">how we analyze the data</div></div>
+      <div class="card" style="opacity:.6">Baseline deviation<div class="t2">built-in + custom</div></div></div>
+    <div class="col" style="width:280px"><h3>ML Portfolio</h3>
+      <div class="card hot">Anomalous logon clusters<div class="t2">ML threat hunts — add them here</div></div></div>
+  </div>
+  <div class="t-sub" style="margin-top:26px">Each entry has a name and description — custom ones carry a “custom” tag</div>
+</section>
+
+<section id="pb" class="ph">
+  <div class="win" style="width:1150px">
+    <div class="win-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">Add a reference · Status colors · L2 Attack Types</span></div>
+    <div class="win-body">
+      <div class="fld" style="margin-bottom:16px"><label>New entry</label><div class="box" id="q"></div></div>
+      <div class="chips" style="margin-bottom:20px">
+        <span class="badge b-active">new</span><span class="badge b-queued">proposal</span>
+        <span class="badge b-queued">refining</span><span class="badge b-done">finalized</span>
+        <span class="badge b-done">mature</span></div>
+      <div class="t-sub" style="font-size:19px;margin:0">L2 Attack Types are added per kill chain stage — RE · DE · EX · IN · CC · AO</div>
+    </div>
+  </div>
+</section>
+
+<section id="outro" class="ph">
+  <div class="play"><span class="tri"></span><span class="ring" id="r2"></span></div>
+  <div class="t-brand" style="font-size:48px">Library current</div>
+  <div class="t-sub">Admin / Manager → References. Press ▶ in the top bar of any page for this guide again.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+(function () {
+  const { web, fade, ease, seg, $, set, ring } = HW;
+  const draw = web($('web'), 59);
+  const Q = 'Credential dumping via procdump';
+
+  window.renderAtTime = function (t) {
+    draw(t);
+    set($('intro'), fade(t, 0, 1, 5.5, 6.5));
+    ring($('r1'), t, 120, 220, 2.8, 0.5);
+    set($('pa'), fade(t, 6.5, 7.5, 30, 32), 20);
+    set($('pb'), fade(t, 32, 33, 58, 60), 20);
+    $('q').textContent = Q.slice(0, Math.round(Q.length * ease(seg(t, 36, 42))));
+    $('q').classList.toggle('typed', t >= 36 && t < 46);
+    set($('outro'), ease(seg(t, 58.8, 60)), 20);
+    ring($('r2'), t, 150, 130, 2.4, 0.45, 61);
+  };
+  window.renderAtTime(0);
+})();
+</script>
+</body>
+</html>
