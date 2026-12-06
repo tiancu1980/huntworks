@@ -267,7 +267,7 @@
         loc.forEach(h => {
           if (!h || !h.id) return;
           const r = byId.get(h.id);
-          if (!r) return;                       // absent on server -> keep local (no hunt GC)
+          if (!r) { byId.set(h.id, h); return; }  // absent on server -> keep local (no hunt GC)
           const lr = h.rev || 0, rr = r.rev || 0;
           if (lr > rr) { byId.set(h.id, h); return; }
           if (rr > lr && last && last.has(h.id) && JSON.stringify(last.get(h.id)) !== JSON.stringify(h))
