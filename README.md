@@ -1,8 +1,8 @@
 # Threat-Hunting-MaGMa-doker — self-contained Docker deployment
 
-> **Made with AI.** This project was built with the assistance of AI
-> (Anthropic's Claude Code), under the direction, review and authorship of
-> its human maintainer.
+> **Made with AI.** This project was created with the help of AI-powered
+> software, under the direction, review and authorship of its human
+> maintainer.
 
 The Huntworks threat-hunting app (a copy of `th-magma-public`) in one container:
 a stdlib-only Python server + a SQLite database (the single source of truth).
